@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Gửi offer — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap page-head"><div class="crumbs"><a th:href="@{/employer/candidates}">Ứng viên</a><span class="sep">/</span><span>Offer</span></div><h1>Gửi đề nghị làm việc</h1><p class="desc"><b th:text="${candidateName}">—</b> · <span th:text="${jobTitle}">—</span></p></div>
+  <div class="wrap" style="padding-bottom:50px">
+    <form class="panel" th:action="@{/employer/applications/{id}/offer(id=${applicationId})}" method="post" th:object="${form}">
+      <div class="panel-body">
+        <div class="notice notice--warn" style="margin-bottom:16px" th:if="${#fields.hasGlobalErrors()}"><span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Vui lòng kiểm tra biểu mẫu.</span></div>
+        <div class="form-grid">
+          <div class="field" th:classappend="${#fields.hasErrors('salary')} ? ' field--error'">
+            <label class="field-label" for="salary">Lương (triệu VNĐ/tháng) <span class="req">*</span></label>
+            <input class="input" id="salary" th:field="*{salary}" type="number" min="1" max="10000" required>
+            <div class="field-error" th:if="${#fields.hasErrors('salary')}" th:errors="*{salary}">Lỗi</div>
+          </div>
+          <div class="field" th:classappend="${#fields.hasErrors('startDate')} ? ' field--error'">
+            <label class="field-label" for="startDate">Ngày bắt đầu <span class="req">*</span></label>
+            <input class="input" id="startDate" th:field="*{startDate}" type="date" required th:attr="min=${offerStartDateMin}">
+            <div class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">Lỗi</div>
+          </div>
+          <div class="field" th:classappend="${#fields.hasErrors('expiresAt')} ? ' field--error'">
+            <label class="field-label" for="expiresAt">Offer hết hạn <span class="req">*</span></label>
+            <input class="input" id="expiresAt" th:field="*{expiresAt}" type="datetime-local" required>
+            <div class="field-error" th:if="${#fields.hasErrors('expiresAt')}" th:errors="*{expiresAt}">Lỗi</div>
+          </div>
+          <div class="field" th:classappend="${#fields.hasErrors('contractType')} ? ' field--error'">
+            <label class="field-label" for="contractType">Loại hợp đồng</label>
+            <input class="input" id="contractType" th:field="*{contractType}" maxlength="80" placeholder="Ví dụ: Full-time, thử việc 2 tháng">
+            <div class="field-error" th:if="${#fields.hasErrors('contractType')}" th:errors="*{contractType}">Lỗi</div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:16px" th:classappend="${#fields.hasErrors('benefits')} ? ' field--error'">
+          <label class="field-label" for="benefits">Phúc lợi</label>
+          <textarea class="textarea" id="benefits" th:field="*{benefits}" maxlength="1200" placeholder="Bảo hiểm, thưởng, phép…"></textarea>
+          <div class="field-error" th:if="${#fields.hasErrors('benefits')}" th:errors="*{benefits}">Lỗi</div>
+        </div>
+        <div class="field" style="margin-top:16px" th:classappend="${#fields.hasErrors('note')} ? ' field--error'">
+          <label class="field-label" for="note">Ghi chú</label>
+          <textarea class="textarea" id="note" th:field="*{note}" maxlength="2000" placeholder="Điều kiện/ghi chú gửi ứng viên…"></textarea>
+          <div class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Lỗi</div>
+        </div>
+        <div class="notice notice--danger offer-notice" style="margin-top:16px" th:if="${offerCapacity != null and offerCapacity.blocked}">
+          <div class="offer-notice__body">
+            <div class="offer-notice__title">Đã đủ chỉ tiêu</div>
+            <p class="offer-notice__text">Tin cần tuyển <b th:text="${offerCapacity.quantity}">1</b> người và đã có <b th:text="${offerCapacity.acceptedCount}">1</b> người nhận offer. Không thể gửi thêm offer.</p>
+          </div>
+        </div>
+        <div class="notice notice--warn offer-notice" style="margin-top:16px" th:if="${offerCapacity != null and offerCapacity.warningForNewOffer}">
+          <div class="offer-notice__body">
+            <div class="offer-notice__title">⚠ Cảnh báo vượt chỉ tiêu chờ phản hồi</div>
+            <p class="offer-notice__text">
+              Tin cần tuyển <b th:text="${offerCapacity.quantity}">1</b> người; hiện có
+              <b th:text="${offerCapacity.acceptedCount}">0</b> người đã nhận offer và
+              <b th:text="${offerCapacity.pendingOfferCount}">0</b> offer đang chờ phản hồi.
+              Offer này sẽ làm số offer đang xử lý vượt số vị trí còn trống. Hệ thống vẫn cho phép gửi, nhưng nếu nhiều ứng viên cùng nhận offer thì các offer dư sẽ bị huỷ khi đủ headcount.
+            </p>
+            <label class="offer-notice__confirm">
+              <input type="checkbox" th:field="*{confirmCapacityWarning}">
+              <span>Tôi hiểu cảnh báo và xác nhận tiếp tục gửi offer.</span>
+            </label>
+          </div>
+        </div>
+        <div class="notice offer-notice" style="margin-top:16px">
+          <div class="offer-notice__body">
+            <p class="offer-notice__text">Khi gửi offer, đơn sẽ chuyển sang trạng thái <b>Đề nghị làm việc</b> và ứng viên nhận thông báo trong hệ thống.</p>
+          </div>
+        </div>
+        <div class="row" style="margin-top:18px"><button class="btn btn-primary" type="submit" th:disabled="${offerCapacity != null and offerCapacity.blocked}">Gửi offer</button><a class="btn btn-ghost" th:href="@{/employer/candidates}">Huỷ</a></div>
+      </div>
+    </form>
+  </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

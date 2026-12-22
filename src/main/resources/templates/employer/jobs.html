@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Quản lý tin đăng — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('jobs')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:14px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Quản lý tin</span></div>
+    <div class="row row--between" style="margin-top:10px">
+      <div>
+        <h1>Quản lý tin đăng</h1>
+        <p class="desc" style="margin-top:8px">Sửa nội dung hoặc xoá tin. Tin đã gửi sẽ hiển thị sau khi được quản trị viên duyệt.</p>
+      </div>
+      <a class="btn btn-primary" th:href="@{/employer/jobs/new}">Đăng tin mới</a>
+    </div>
+  </div>
+
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="notice notice--warn" style="margin-bottom:16px" th:if="${currentUser != null and currentUser.status.name() != 'ACTIVE'}">
+      <span>Tài khoản của bạn đang chờ quản trị viên xác minh. Bạn chỉ đăng hoặc sửa tin được sau khi được xác minh.</span>
+    </div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="table" aria-label="Danh sách tin tuyển dụng">
+          <thead>
+            <tr>
+              <th scope="col">Vị trí</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col">Hạn nộp</th>
+              <th scope="col">Cần tuyển</th>
+              <th scope="col">Lượt xem</th>
+              <th scope="col" style="text-align:right">Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="job : ${jobs.content}">
+              <td>
+                <div class="t-title"><a th:href="@{/employer/jobs/{id}/edit(id=${job.id})}" th:text="${job.title}">Tiêu đề</a></div>
+                <div class="t-sub"><span th:text="${job.industry}">Ngành</span> · <span th:text="${job.employmentType.label}">Loại hình</span></div>
+                <div class="t-sub text-danger" th:if="${job.status.name() == 'REJECTED'}" th:text="'Lý do từ chối: ' + ${job.rejectionReason}">Lý do</div>
+              </td>
+              <td><span class="badge" th:classappend="${job.status.cssClass}"><span class="dot"></span><span th:text="${job.status.label}">Trạng thái</span></span></td>
+              <td class="num" th:text="${job.deadlineText}">—</td>
+              <td class="num" th:text="${job.quantity}">1</td>
+              <td class="num" th:text="${job.views}">0</td>
+              <td>
+                <div class="t-actions">
+                  <a class="btn btn-ghost btn-sm" th:if="${job.status.name() == 'PENDING_APPROVAL' or job.status.name() == 'ACTIVE' or job.status.name() == 'REJECTED' or job.status.name() == 'CLOSED' or job.status.name() == 'EXPIRED'}" th:href="@{/employer/jobs/{id}/edit(id=${job.id})}">Sửa</a>
+                  <form th:if="${job.status.open or job.status.name() == 'EXPIRED' or job.status.name() == 'REJECTED'}" th:action="@{/employer/jobs/{id}/close(id=${job.id})}" method="post" onsubmit="return confirm('Đóng tin này? Tin sẽ ngừng nhận hồ sơ và các hồ sơ đang xử lý sẽ kết thúc.');" style="display:inline">
+                    <button class="btn btn-ghost btn-sm" type="submit">Đóng tin</button>
+                  </form>
+                  <form th:action="@{/employer/jobs/{id}/delete(id=${job.id})}" method="post" onsubmit="return confirm('Xoá tin này? Tin sẽ bị gỡ khỏi danh sách công khai.');" style="display:inline">
+                    <button class="btn btn-danger-ghost btn-sm" type="submit">Xoá</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty empty--inline" th:if="${jobs.totalElements == 0}" style="padding:28px 18px">
+        <h3>Chưa có tin nào</h3>
+        <p>Bắt đầu bằng việc đăng tin tuyển dụng đầu tiên của bạn.</p>
+        <a class="btn btn-primary" th:href="@{/employer/jobs/new}">Đăng tin mới</a>
+      </div>
+    </div>
+    <nav class="candidate-pagination" th:if="${jobs.totalPages > 1}" aria-label="Phân trang tin tuyển dụng" style="margin-top:14px">
+      <a class="btn btn-ghost btn-sm" th:if="${jobs.hasPrevious()}" th:href="@{/employer/jobs(page=${jobs.number-1},size=${jobs.size})}">← Trước</a>
+      <span class="small text-muted">Trang <b th:text="${jobs.number + 1}">1</b> / <b th:text="${jobs.totalPages}">1</b> · <span th:text="${jobs.totalElements}">0</span> tin</span>
+      <a class="btn btn-ghost btn-sm" th:if="${jobs.hasNext()}" th:href="@{/employer/jobs(page=${jobs.number+1},size=${jobs.size})}">Sau →</a>
+    </nav>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

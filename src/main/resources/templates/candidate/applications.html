@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Đơn ứng tuyển — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavCandidate('applications')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap" style="padding-top:12px"><div class="notice notice--warn" th:if="${filterError != null}" th:text="${filterError}">Bộ lọc không hợp lệ.</div></div>
+  <div class="wrap page-head" style="padding-bottom:8px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Đơn ứng tuyển</span></div>
+    <h1>Theo dõi đơn ứng tuyển</h1>
+    <p class="desc">Mỗi đơn đi qua các mốc: nộp đơn, nhà tuyển dụng xem hồ sơ, phỏng vấn và kết quả. Trạng thái cập nhật tại đây.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="row" style="margin:18px 0 22px" role="group" aria-label="Lọc theo trạng thái">
+      <a class="chip chip--click" th:classappend="${activeStatus == null} ? 'is-active'" th:href="@{/candidate/applications(page=0,size=10)}">Tất cả</a>
+      <a class="chip chip--click" th:each="st : ${statuses}"
+         th:classappend="${activeStatus != null and activeStatus == st} ? 'is-active'"
+         th:href="@{/candidate/applications(status=${st.name()},page=0,size=10)}"
+         th:text="${st.label}">Trạng thái</a>
+    </div>
+
+    <div style="padding-bottom:20px">
+      <div class="card card--pad" style="margin-bottom:16px" th:each="a : ${applications.content}">
+        <div class="row row--between" style="align-items:flex-start">
+          <div>
+            <div style="font-weight:600;font-size:15.5px"><a th:if="${a.jobPubliclyAvailable}" th:href="@{/jobs/{id}(id=${a.job.id})}" th:text="${a.historicalJobTitle}">Vị trí</a><span th:unless="${a.jobPubliclyAvailable}" th:text="${a.historicalJobTitle}">Vị trí</span></div>
+            <div class="small text-muted"><span th:text="${a.historicalCompanyName}">Công ty</span> · nộp ngày <span th:text="${a.appliedText}">—</span><span th:unless="${a.jobPubliclyAvailable}" th:text="${' · ' + a.jobAvailabilityLabel}"></span></div>
+          </div>
+          <span class="badge" th:classappend="${a.statusCss}"><span class="dot"></span><span th:text="${a.statusLabel}">Trạng thái</span></span>
+        </div>
+        <div style="border-top:1px solid var(--hairline);margin-top:14px;padding-top:16px">
+          <ul class="track">
+            <li th:each="ev : ${a.events}" th:classappend="${ev.state.cssClass}">
+              <div class="t-label" th:text="${ev.label}">Mốc</div>
+              <div class="t-time" th:if="${!ev.timeText.isBlank()}" th:text="${ev.timeText}">25/09</div>
+              <div class="t-note" th:if="${ev.note != null and !ev.note.isBlank()}" th:text="${ev.note}" style="font-size:12px;opacity:.78;margin-top:2px">Ghi chú</div>
+            </li>
+          </ul>
+        </div>
+        <div class="card card--pad" style="margin-top:14px" th:if="${!#lists.isEmpty(a.interviews)}">
+          <div class="row row--between" style="gap:12px">
+            <div><div style="font-weight:600">Lịch phỏng vấn</div><div class="small text-muted">Các vòng được lưu riêng và giữ nguyên lịch sử.</div></div>
+            <span class="badge badge--info" th:text="${a.interviews.size() + ' vòng'}">1 vòng</span>
+          </div>
+          <div th:each="iv : ${a.interviews}" th:id="${'interview-' + iv.id}" style="padding:14px 0;border-bottom:1px solid var(--hairline)">
+            <div class="row row--between" style="gap:12px">
+              <div><strong th:text="${'Vòng ' + iv.roundNumber + ' · ' + iv.displayTitle}">Vòng 1</strong><div class="small text-muted" style="margin-top:5px"><span th:text="${iv.scheduledText}">—</span> · <span th:text="${iv.location != null ? iv.location : 'Online'}">Online</span> · <span th:text="${iv.interviewerDisplayName}">Interviewer</span></div></div>
+              <span class="badge badge--danger"
+                    th:if="${iv.status.name() == 'SCHEDULED' and iv.scheduledAt != null and iv.scheduledAt.isAfter(now) and !iv.scheduledAt.minusHours(1).isAfter(now)}">QUÁ HẠN XÁC NHẬN</span>
+              <span class="badge" th:unless="${iv.status.name() == 'SCHEDULED' and iv.scheduledAt != null and iv.scheduledAt.isAfter(now) and !iv.scheduledAt.minusHours(1).isAfter(now)}" th:classappend="${iv.status.cssClass}" th:text="${iv.status.label}">Trạng thái</span>
+            </div>
+            <div class="small" style="margin-top:6px" th:if="${iv.rescheduleRequestedAt != null}">Bạn đã yêu cầu đổi sang <b th:text="${#temporals.format(iv.requestedScheduledAt, 'dd/MM/yyyy HH:mm')}">—</b>.</div>
+            <div class="small" style="margin-top:6px" th:if="${iv.meetingUrl != null and !iv.meetingUrl.isBlank()}"><a class="btn-link" th:href="${iv.meetingUrl}" target="_blank" rel="noopener">Mở link phỏng vấn →</a></div>
+            <div class="notice notice--warn candidate-interview-overdue"
+                 th:if="${a.status.name() == 'INTERVIEW' and iv.status.name() == 'SCHEDULED' and iv.scheduledAt != null and iv.scheduledAt.isAfter(now) and !iv.scheduledAt.minusHours(1).isAfter(now)}">
+              <div class="candidate-interview-overdue__title">QUÁ HẠN XÁC NHẬN</div>
+              <div class="candidate-interview-overdue__body">
+                <div><strong>Đã quá hạn xác nhận.</strong></div>
+                <div>Thời điểm xác nhận đã qua mốc trước giờ phỏng vấn <strong>1 giờ</strong>.</div>
+                <div>Bạn vẫn có thể <strong>yêu cầu đổi lịch</strong> hoặc <strong>từ chối lịch</strong> trước khi buổi phỏng vấn bắt đầu.</div>
+              </div>
+            </div>
+            <div class="candidate-interview-actions" th:if="${a.status.name() == 'INTERVIEW' and (iv.status.name() == 'SCHEDULED' or iv.status.name() == 'CONFIRMED' or iv.status.name() == 'DECLINED')}">
+              <form th:action="@{/candidate/interviews/{id}/confirm(id=${iv.id})}" method="post"
+                    th:if="${iv.status.name() == 'SCHEDULED' and iv.scheduledAt != null and iv.scheduledAt.isAfter(now) and iv.scheduledAt.minusHours(1).isAfter(now)}">
+                <button class="btn btn-accent btn-sm candidate-interview-action" type="submit">Xác nhận lịch</button>
+              </form>
+
+              <button class="btn btn-ghost btn-sm candidate-interview-action"
+                      type="button"
+                      data-interview-reschedule
+                      th:data-interview-id="${iv.id}"
+                      th:data-interview-title="${'Vòng ' + iv.roundNumber + ' · ' + iv.displayTitle}"
+                      th:data-interview-scheduled="${iv.scheduledText}"
+                      th:data-interview-action="@{/candidate/interviews/{id}/reschedule(id=${iv.id})}"
+                      th:text="${iv.status.name() == 'DECLINED' ? 'Đề nghị lịch mới' : 'Yêu cầu đổi lịch'}"
+                      th:if="${iv.rescheduleRequestedAt == null and (iv.status.name() == 'SCHEDULED' or iv.status.name() == 'CONFIRMED' or iv.status.name() == 'DECLINED')}">Yêu cầu đổi lịch</button>
+
+              <button class="btn btn-danger-ghost btn-sm candidate-interview-action"
+                      type="button"
+                      data-interview-decline
+                      th:data-interview-id="${iv.id}"
+                      th:data-interview-title="${'Vòng ' + iv.roundNumber + ' · ' + iv.displayTitle}"
+                      th:data-interview-scheduled="${iv.scheduledText}"
+                      th:data-interview-action="@{/candidate/interviews/{id}/decline(id=${iv.id})}"
+                      th:if="${iv.status.name() == 'SCHEDULED' or iv.status.name() == 'CONFIRMED'}">Từ chối lịch</button>
+            </div>
+            <div class="small text-muted" style="margin-top:8px" th:if="${iv.candidateResponseNote != null and !iv.candidateResponseNote.isBlank()}" th:text="${iv.candidateResponseNote}">Phản hồi</div>
+            <div class="small" style="margin-top:8px" th:if="${iv.result != null and !iv.result.isBlank()}"><b>Kết quả:</b> <span th:text="${iv.result}">—</span></div>
+          </div>
+        </div>
+        <div class="notice notice--warn" style="margin-top:14px" th:if="${a.rejectionReason != null and !a.rejectionReason.isBlank()}">
+          <b>Phản hồi từ nhà tuyển dụng:</b> <span th:text="${a.rejectionReason}">—</span>
+        </div>
+        <div class="card card--pad" style="margin-top:14px" th:if="${a.offer != null}">
+          <div class="row row--between" style="gap:12px">
+            <div>
+              <div style="font-weight:600">Đề nghị làm việc</div>
+              <div class="small text-muted" style="margin-top:6px"><b>Công ty:</b> <span th:text="${a.historicalCompanyName}">—</span></div>
+              <div class="small text-muted" style="margin-top:5px"><b>Vị trí:</b> <span th:text="${a.historicalJobTitle}">—</span></div>
+              <div class="small text-muted" style="margin-top:5px"><b>Mức lương:</b> <span th:text="${a.offer.salaryText}">—</span></div>
+              <div class="small text-muted" style="margin-top:5px"><b>Loại hợp đồng:</b> <span th:text="${a.offer.contractType != null and !a.offer.contractType.isBlank() ? a.offer.contractType : 'Chưa nêu'}">—</span></div>
+              <div class="small text-muted" style="margin-top:5px"><b>Ngày bắt đầu:</b> <span th:text="${a.offer.startDateText}">—</span></div>
+              <div class="small text-muted" style="margin-top:5px"><b>Hạn phản hồi:</b> <span th:text="${a.offer.expiresAtText}">—</span></div>
+              <div class="small" style="margin-top:8px" th:if="${a.offer.benefits != null and !a.offer.benefits.isBlank()}"><b>Phúc lợi:</b> <span th:text="${a.offer.benefits}">—</span></div>
+              <div class="small" style="margin-top:5px" th:if="${a.offer.note != null and !a.offer.note.isBlank()}"><b>Ghi chú / điều kiện:</b> <span th:text="${a.offer.note}">—</span></div>
+            </div>
+            <span class="badge" th:classappend="${a.offer.status.cssClass}" th:text="${a.offer.status.label}">Offer</span>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:14px" th:if="${a.snapshotCvStoredPath != null}">
+          <span class="small text-muted">CV đã gửi: <span th:text="${a.snapshotCvOriginalName}">CV.pdf</span></span>
+          <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" th:href="@{/candidate/applications/{id}/cv(id=${a.id},inline=true)}">Xem CV đã nộp</a>
+          <a class="btn btn-ghost btn-sm" th:href="@{/candidate/applications/{id}/cv(id=${a.id})}">Tải CV</a>
+        </div>
+        <div class="row" style="gap:8px;margin-top:14px" th:if="${a.status.name() == 'OFFER' and a.offer != null and a.offer.status.name() == 'PENDING'}">
+          <form th:action="@{/candidate/applications/{id}/accept(id=${a.id})}" method="post">
+            <button class="btn btn-accent btn-sm" type="submit">Chấp nhận đề nghị</button>
+          </form>
+          <form th:action="@{/candidate/applications/{id}/withdraw(id=${a.id})}" method="post" onsubmit="return confirm('Từ chối đề nghị làm việc này?');">
+            <button class="btn btn-danger-ghost btn-sm" type="submit">Từ chối</button>
+          </form>
+        </div>
+        <div class="row" style="margin-top:14px" th:if="${!a.status.terminal and a.status.name() != 'OFFER'}">
+          <form th:action="@{/candidate/applications/{id}/withdraw(id=${a.id})}" method="post" onsubmit="return confirm('Rút đơn ứng tuyển này? Bạn có thể nộp lại sau nếu tin vẫn còn nhận hồ sơ và trạng thái cho phép.');">
+            <button class="btn btn-danger-ghost btn-sm" type="submit">Rút đơn</button>
+          </form>
+        </div>
+      </div>
+
+      <nav class="candidate-pagination" th:if="${applications.totalPages > 1}" aria-label="Phân trang đơn ứng tuyển" style="margin-top:12px">
+        <a class="btn btn-ghost btn-sm" th:if="${applications.hasPrevious()}" th:href="@{/candidate/applications(page=${applications.number-1},size=${applications.size},status=${activeStatus})}">← Trước</a>
+        <span class="small text-muted">Trang <b th:text="${applications.number + 1}">1</b> / <b th:text="${applications.totalPages}">1</b> · <span th:text="${applications.totalElements}">0</span> đơn</span>
+        <a class="btn btn-ghost btn-sm" th:if="${applications.hasNext()}" th:href="@{/candidate/applications(page=${applications.number+1},size=${applications.size},status=${activeStatus})}">Sau →</a>
+      </nav>
+
+      <div class="empty" th:if="${applications.totalElements == 0}">
+        <div class="glyph">
+          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <h3>Chưa có đơn ứng tuyển nào ở mục này</h3>
+        <p>Các đơn bạn nộp sẽ xuất hiện ở đây kèm trạng thái xử lý theo thời gian.</p>
+        <a class="btn btn-primary" th:href="@{/jobs}">Tìm việc ngay</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<!-- Modal: yêu cầu đổi lịch phỏng vấn -->
+<dialog id="candidateRescheduleDialog" class="modal candidate-interview-dialog" aria-labelledby="candidateRescheduleTitle">
+  <div class="modal-head">
+    <div>
+      <div class="mono micro text-muted">PHẢN HỒI LỊCH PHỎNG VẤN</div>
+      <h3 id="candidateRescheduleTitle">Yêu cầu đổi lịch</h3>
+      <p id="candidateRescheduleMeta" class="small text-muted" style="margin-top:5px">—</p>
+    </div>
+    <button class="modal-close" type="button" data-interview-modal-close aria-label="Đóng">×</button>
+  </div>
+  <form id="candidateRescheduleForm" method="post" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <div class="modal-body">
+      <div class="notice notice--warn" style="margin-bottom:16px">
+        Chọn ngày/giờ bạn có thể tham dự và ghi rõ lý do. <b>Thời gian đề xuất phải cách thời điểm hiện tại ít nhất 3 giờ</b> để nhà tuyển dụng và người phỏng vấn có đủ thời gian nhận thông báo, xác nhận và chuẩn bị lịch mới.
+      </div>
+      <div class="field" id="candidateRescheduleDateField">
+        <label class="field-label" for="candidateRescheduleRequestedAt">Ngày giờ đề xuất <span class="text-danger">*</span></label>
+        <input class="input" id="candidateRescheduleRequestedAt" name="requestedAt" type="datetime-local" required>
+        <div class="field-error" id="candidateRescheduleRequestedAtError" th:if="${interviewRequestedAtError != null and interviewErrorId != null}" th:text="${interviewRequestedAtError}"></div>
+      </div>
+      <div class="field" id="candidateRescheduleReasonField" style="margin-top:14px">
+        <label class="field-label" for="candidateRescheduleReason">Lý do đổi lịch <span class="text-danger">*</span></label>
+        <textarea class="input" id="candidateRescheduleReason" name="reason" maxlength="1000" rows="4" required placeholder="Ví dụ: Tôi có lịch học/thi vào thời gian hiện tại nên không thể tham dự."></textarea>
+        <div class="field-hint">Tối đa 1000 ký tự.</div>
+        <div class="field-error" id="candidateRescheduleReasonError" th:if="${interviewReasonError != null and interviewErrorId != null}" th:text="${interviewReasonError}"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-interview-modal-close>Hủy</button>
+      <button class="btn btn-accent" type="submit">Xác nhận gửi yêu cầu</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal: từ chối lịch phỏng vấn -->
+<dialog id="candidateDeclineDialog" class="modal candidate-interview-dialog" aria-labelledby="candidateDeclineTitle">
+  <div class="modal-head">
+    <div>
+      <div class="mono micro text-muted">PHẢN HỒI LỊCH PHỎNG VẤN</div>
+      <h3 id="candidateDeclineTitle">Từ chối lịch phỏng vấn</h3>
+      <p id="candidateDeclineMeta" class="small text-muted" style="margin-top:5px">—</p>
+    </div>
+    <button class="modal-close" type="button" data-interview-modal-close aria-label="Đóng">×</button>
+  </div>
+  <form id="candidateDeclineForm" method="post" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <div class="modal-body">
+      <div class="notice notice--warn" style="margin-bottom:16px">
+        Vui lòng nhập lý do để nhà tuyển dụng biết vì sao bạn không thể tham dự lịch này.
+      </div>
+      <div class="field" id="candidateDeclineReasonField">
+        <label class="field-label" for="candidateDeclineReason">Lý do không thể tham dự <span class="text-danger">*</span></label>
+        <textarea class="input" id="candidateDeclineReason" name="reason" maxlength="1000" rows="4" required placeholder="Nhập lý do của bạn..."></textarea>
+        <div class="field-hint">Tối đa 1000 ký tự.</div>
+        <div class="field-error" id="candidateDeclineReasonError" th:if="${declineReasonError != null and declineErrorId != null}" th:text="${declineReasonError}"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-interview-modal-close>Hủy</button>
+      <button class="btn btn-danger-ghost" type="submit">Xác nhận từ chối</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="candidateInterviewModalState" hidden
+     th:data-reschedule-id="${interviewErrorId}"
+     th:data-decline-id="${declineErrorId}"
+     th:data-reschedule-requested-at="${interviewRequestedAtValue}"
+     th:data-reschedule-reason="${interviewReasonValue}"
+     th:data-decline-reason="${declineReasonValue}"></div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

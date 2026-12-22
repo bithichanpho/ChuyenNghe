@@ -1,0 +1,61 @@
+# Profile "aws": chay tren AWS Elastic Beanstalk (Java 21) + RDS PostgreSQL + S3.
+# Kich hoat bang bien moi truong SPRING_PROFILES_ACTIVE=aws (da khai bao san trong Procfile).
+# Cac gia tri nhay cam KHONG nam trong file nay: dat o Elastic Beanstalk > Configuration > Environment properties.
+server:
+  # Elastic Beanstalk (nginx) chuyen request vao cong 5000 cua ung dung Java SE.
+  port: ${PORT:5000}
+  # ALB gui X-Forwarded-Proto/-For: de Spring tao dung URL (link xac minh email) va IP client (rate limit dang nhap).
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        # Mac dinh ALB cua Beanstalk chi co HTTP:80 nen cookie khong the dat Secure.
+        # Neu sau nay co HTTPS (ACM + ten mien) thi dat APP_COOKIE_SECURE=true.
+        secure: ${APP_COOKIE_SECURE:false}
+
+spring:
+  datasource:
+    # Vi du: jdbc:postgresql://<rds-endpoint>:5432/chuyennghe
+    url: ${DB_URL}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      # update: lan chay dau Hibernate tu tao bang tren RDS (database rong). Sau khi on dinh co the doi thanh validate.
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        # PostgreSQL da la UTF-8 nen luu duoc tieng Viet; khong dung kieu NVARCHAR cua SQL Server.
+        use_nationalized_character_data: false
+  thymeleaf:
+    cache: true
+
+logging:
+  level:
+    root: info
+    vn.chuyennghe: info
+    org.hibernate.SQL: warn
+
+app:
+  # ProductionSafetyGuard (ban moi) chi chan khi APP_ENVIRONMENT=production hoac profile "production":
+  # luc do bat buoc JPA_DDL_AUTO=validate, tat seed, khong localhost... Dang de mac dinh "development" de
+  # Hibernate (ddl-auto=update) tu tao bang tren RDS trong lan chay dau. Dung dat APP_ENVIRONMENT=production
+  # khi chua dua schema vao RDS bang script (xem docs/AWS-MERGE-NOTES.md).
+  environment: ${APP_ENVIRONMENT:development}
+  # URL cong khai dung trong link xac minh email, vi du http://chuyennghe-env.eba-xxxx.ap-southeast-1.elasticbeanstalk.com
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5000}
+  aws:
+    region: ${AWS_REGION:ap-southeast-2}
+  storage:
+    s3:
+      bucket: ${APP_S3_BUCKET}
+
+chuyennghe:
+  seed:
+    # true: lan chay dau tren RDS (database rong) tu sinh du lieu mau + tai khoan demo (admin@chuyennghe.vn / Admin@12345).
+    # Sau khi demo xong: doi mat khau admin hoac dat CHUYENNGHE_SEED=false.
+    enabled: ${CHUYENNGHE_SEED:true}

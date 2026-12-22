@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${job.title} + ' — Kiểm duyệt tin')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="crumbs" style="margin-top:18px">
+      <a th:href="@{/admin}">Quản trị</a><span class="sep">/</span>
+      <a th:href="@{/admin(tab='moderation')}">Duyệt tin</a><span class="sep">/</span>
+      <span th:text="${job.title}">Chi tiết tin</span>
+    </div>
+
+    <div class="row row--between" style="margin-top:22px">
+      <a class="btn btn-ghost" th:href="@{/admin(tab='moderation')}">← Quay lại danh sách duyệt</a>
+      <span class="badge" th:classappend="${job.status.cssClass}" th:text="${job.status.label}">Trạng thái</span>
+    </div>
+
+    <div class="jd-head">
+      <div class="mark" aria-hidden="true" th:text="${job.company.mark}">CT</div>
+      <div>
+        <div class="eyebrow">TIN TUYỂN DỤNG ĐANG KIỂM DUYỆT</div>
+        <h1 th:text="${job.title}">Tiêu đề tin tuyển dụng</h1>
+        <div class="sub">
+          <a th:href="@{/admin/companies/{id}(id=${job.company.id})}"><b th:text="${job.company.name}">Công ty</b></a> ·
+          <span th:text="${job.location}">Địa điểm</span> ·
+          <span th:text="${job.employmentType.label}">Loại hình</span>
+        </div>
+        <div class="row">
+          <span class="chip chip--accent" th:text="${job.salaryText}">Mức lương</span>
+          <span class="chip" th:text="${job.level.label}">Cấp bậc</span>
+          <span class="chip" th:each="tag : ${job.tagList}" th:text="${tag}">Tag</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="jd-grid">
+      <div>
+        <section class="jd-section" style="border-top:none;padding-top:4px">
+          <h2>Mô tả công việc</h2>
+          <ul th:if="${!#lists.isEmpty(job.descriptionLines)}">
+            <li th:each="line : ${job.descriptionLines}" th:text="${line}">Nội dung mô tả</li>
+          </ul>
+          <p class="text-muted" th:if="${#lists.isEmpty(job.descriptionLines)}">Chưa có nội dung mô tả.</p>
+        </section>
+
+        <section class="jd-section">
+          <h2>Yêu cầu ứng viên</h2>
+          <ul th:if="${!#lists.isEmpty(job.requirementLines)}">
+            <li th:each="line : ${job.requirementLines}" th:text="${line}">Yêu cầu ứng viên</li>
+          </ul>
+          <p class="text-muted" th:if="${#lists.isEmpty(job.requirementLines)}">Chưa có nội dung yêu cầu.</p>
+        </section>
+
+        <section class="jd-section">
+          <h2>Quyền lợi</h2>
+          <ul th:if="${!#lists.isEmpty(job.benefitLines)}">
+            <li th:each="line : ${job.benefitLines}" th:text="${line}">Quyền lợi</li>
+          </ul>
+          <p class="text-muted" th:if="${#lists.isEmpty(job.benefitLines)}">Chưa có nội dung quyền lợi.</p>
+        </section>
+      </div>
+
+      <aside class="jd-aside">
+        <div class="card apply-card">
+          <div class="section-label" style="margin-bottom:14px">Thông tin kiểm duyệt</div>
+          <div class="stack small">
+            <div><div class="text-muted">Ngành nghề</div><b th:text="${job.industry != null ? job.industry : '—'}">—</b></div>
+            <div><div class="text-muted">Địa điểm</div><b th:text="${job.location != null ? job.location : '—'}">—</b></div>
+            <div><div class="text-muted">Số lượng tuyển</div><b th:text="${job.quantity + ' người'}">1 người</b></div>
+            <div><div class="text-muted">Hạn nhận hồ sơ</div><b class="mono" th:text="${job.deadlineText}">—</b></div>
+            <div><div class="text-muted">Ngày tạo</div><b class="mono" th:text="${#temporals.format(job.postedAt, 'dd/MM/yyyy HH:mm')}">—</b></div>
+            <div th:if="${job.createdBy != null}">
+              <div class="text-muted">Người đăng</div>
+              <b><a th:href="@{/admin/accounts/{id}(id=${job.createdBy.id})}" th:text="${job.createdBy.fullName}">Người đăng</a></b>
+              <div class="text-muted" th:text="${job.createdBy.email}">email@example.com</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card apply-card" th:if="${job.status.name() == 'PENDING_APPROVAL'}">
+          <div class="section-label" style="margin-bottom:8px">Quyết định kiểm duyệt</div>
+          <p class="small text-muted" style="margin-bottom:16px">Kiểm tra đầy đủ nội dung trước khi duyệt đăng hoặc yêu cầu nhà tuyển dụng chỉnh sửa.</p>
+
+          <form th:action="@{/admin/jobs/{id}/approve(id=${job.id})}" method="post">
+            <input type="hidden" name="version" th:value="${job.version}">
+            <button class="btn btn-primary btn-block" type="submit">Duyệt đăng tin</button>
+          </form>
+
+          <form th:action="@{/admin/jobs/{id}/reject(id=${job.id})}" method="post" style="margin-top:16px">
+            <input type="hidden" name="version" th:value="${job.version}">
+            <input type="hidden" name="returnTo" value="detail">
+            <div class="field" th:classappend="${rejectReasonErrorId == job.id} ? ' field--error'" style="margin-bottom:10px">
+              <label for="moderation-reason">Lý do cần chỉnh sửa</label>
+              <textarea class="textarea" id="moderation-reason" name="reason" required maxlength="1000" data-required-message="Vui lòng nhập lý do yêu cầu chỉnh sửa." rows="4" placeholder="Nêu rõ nội dung nhà tuyển dụng cần cập nhật…" th:text="${rejectReasonErrorId == job.id ? rejectReasonValue : ''}"></textarea>
+              <div class="field-error" th:if="${rejectReasonErrorId == job.id}" th:text="${rejectReasonError}">Lỗi lý do</div>
+            </div>
+            <button class="btn btn-danger-ghost btn-block" type="submit">Yêu cầu chỉnh sửa</button>
+          </form>
+        </div>
+
+        <div class="card apply-card" th:if="${job.status.name() == 'ACTIVE'}">
+          <div class="section-label" style="margin-bottom:8px">Gỡ tin đang hiển thị</div>
+          <p class="small text-muted" style="margin-bottom:16px">Tin sẽ chuyển sang trạng thái Đã đóng, ngừng hiển thị công khai và các hồ sơ đang xử lý sẽ được kết thúc theo rule hiện tại.</p>
+          <form th:action="@{/admin/jobs/{id}/force-close(id=${job.id})}" method="post" onsubmit="return confirm('Bạn có chắc muốn gỡ tin này khỏi trang công khai?');">
+            <input type="hidden" name="version" th:value="${job.version}">
+            <input type="hidden" name="returnTo" value="detail">
+            <div class="field" th:classappend="${forceCloseErrorId == job.id} ? ' field--error'" style="margin-bottom:10px">
+              <label for="force-close-reason">Lý do gỡ tin *</label>
+              <textarea class="textarea" id="force-close-reason" name="reason" required maxlength="1000" data-required-message="Vui lòng nhập lý do gỡ tin." rows="4" placeholder="Nêu lý do gỡ tin…" th:text="${forceCloseErrorId == job.id ? forceCloseReasonValue : ''}"></textarea>
+              <div class="field-error" th:if="${forceCloseErrorId == job.id}" th:text="${forceCloseReasonError}">Lỗi lý do</div>
+            </div>
+            <button class="btn btn-danger-ghost btn-block" type="submit">Gỡ tin</button>
+          </form>
+        </div>
+
+        <div class="notice" th:unless="${job.status.name() == 'PENDING_APPROVAL' or job.status.name() == 'ACTIVE'}">
+          <span>Tin này không có hành động kiểm duyệt phù hợp ở trạng thái hiện tại.</span>
+        </div>
+
+        <div class="card card--pad">
+          <div class="section-label" style="margin-bottom:12px">Về công ty</div>
+          <div class="row">
+            <span class="mark" style="width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-style:italic;border:1px solid var(--hairline);background:var(--surface-2)" th:text="${job.company.mark}">CT</span>
+            <div>
+              <div style="font-weight:600"><a th:href="@{/admin/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a></div>
+              <div class="small text-muted" th:text="${job.company.sector != null ? job.company.sector : 'Chưa cập nhật ngành'}">Ngành</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

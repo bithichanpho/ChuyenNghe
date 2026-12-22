@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${employer.fullName} + ' — Chi tiết nhà tuyển dụng')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:22px">
+    <div class="crumbs">
+      <a th:href="@{/admin}">Quản trị</a><span class="sep">/</span>
+      <a th:href="@{/admin(tab='accounts')}">Quản lý tài khoản</a><span class="sep">/</span>
+      <span th:text="${employer.fullName}">Nhà tuyển dụng</span>
+    </div>
+
+    <div class="row row--between" style="margin-top:22px;align-items:flex-end">
+      <div>
+        <div class="eyebrow">TÀI KHOẢN NHÀ TUYỂN DỤNG</div>
+        <h1 style="margin-top:8px" th:text="${employer.fullName}">Họ tên</h1>
+        <p class="desc">Kiểm tra thông tin tài khoản và doanh nghiệp trước khi xác minh.</p>
+      </div>
+      <span class="badge" th:classappend="${employer.status.cssClass}">
+        <span class="dot"></span><span th:text="${employer.status.label}">Trạng thái</span>
+      </span>
+    </div>
+
+    <a class="btn btn-ghost" style="margin-top:20px" th:href="@{/admin(tab='accounts')}">← Quay lại quản lý tài khoản</a>
+  </div>
+
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="dash-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h3>Thông tin tài khoản</h3>
+          <span class="chip" th:text="${employer.roleLabel}">Nhà tuyển dụng</span>
+        </div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label">Họ và tên</label>
+              <div th:text="${employer.fullName}">—</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Email</label>
+              <div th:text="${employer.email}">—</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Xác minh email</label>
+              <span class="chip" th:classappend="${employer.emailVerified ? 'chip--green' : 'chip--yellow'}"
+                    th:text="${employer.emailVerified ? 'Đã xác minh' : 'Chưa xác minh'}">—</span>
+            </div>
+            <div class="field">
+              <label class="field-label">Ngày tạo tài khoản</label>
+              <div class="mono" th:text="${#temporals.format(employer.createdAt, 'dd/MM/yyyy HH:mm')}">—</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Trạng thái thành viên</label>
+              <div th:text="${employer.companyMembershipStatus.label}">—</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Vai trò trong công ty</label>
+              <div th:text="${employer.companyMemberRoleLabel}">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head"><h3>Quyết định xác minh</h3></div>
+          <div class="panel-body">
+            <div class="notice" th:if="${employer.status.name() == 'PENDING_VERIFICATION'}">
+              <span>Hãy đối chiếu tài khoản và thông tin công ty trước khi xác minh nhà tuyển dụng.</span>
+            </div>
+            <form th:if="${employer.status.name() == 'PENDING_VERIFICATION'}"
+                  th:action="@{/admin/accounts/{id}/verify(id=${employer.id})}" method="post" style="margin-top:16px">
+              <button class="btn btn-primary btn-block" type="submit">Xác minh nhà tuyển dụng</button>
+            </form>
+            <div class="notice notice--ok" th:unless="${employer.status.name() == 'PENDING_VERIFICATION'}">
+              <span>Tài khoản này không còn chờ xác minh.</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel" style="margin-top:24px" th:if="${employer.company != null}">
+      <div class="panel-head">
+        <div class="row">
+          <span class="mark" style="width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-style:italic;border:1px solid var(--hairline);background:var(--surface-2)" th:text="${employer.company.mark}">CT</span>
+          <div>
+            <div class="section-label">DOANH NGHIỆP</div>
+            <h3 style="margin-top:3px" th:text="${employer.company.name}">Tên công ty</h3>
+          </div>
+        </div>
+        <span class="chip" th:classappend="${employer.company.verified ? 'chip--green' : 'chip--yellow'}"
+              th:text="${employer.company.verified ? 'Đã xác minh' : 'Chưa xác minh'}">—</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="cd-facts" style="padding-top:0">
+          <div class="f"><div class="k">Ngành</div><div class="v" th:text="${employer.company.sector != null ? employer.company.sector : '—'}">—</div></div>
+          <div class="f"><div class="k">Quy mô</div><div class="v" th:text="${employer.company.sizeLabel != null ? employer.company.sizeLabel : '—'}">—</div></div>
+          <div class="f"><div class="k">Địa điểm</div><div class="v" th:text="${employer.company.location != null ? employer.company.location : '—'}">—</div></div>
+          <div class="f"><div class="k">Năm thành lập</div><div class="v" th:text="${employer.company.foundedYear != null ? employer.company.foundedYear : '—'}">—</div></div>
+        </div>
+
+        <div class="grid grid--2" style="margin-top:26px">
+          <div>
+            <div class="section-label" style="margin-bottom:10px">GIỚI THIỆU</div>
+            <p style="white-space:pre-wrap" th:text="${employer.company.about != null ? employer.company.about : 'Chưa cập nhật giới thiệu công ty.'}">—</p>
+          </div>
+          <div>
+            <div class="section-label" style="margin-bottom:10px">CHỦ CÔNG TY</div>
+            <div th:if="${employer.company.owner != null}">
+              <b th:text="${employer.company.owner.fullName}">Chủ công ty</b>
+              <div class="small text-muted" style="margin-top:4px" th:text="${employer.company.owner.email}">email@example.com</div>
+            </div>
+            <div class="text-muted" th:if="${employer.company.owner == null}">Chưa xác định chủ công ty.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice notice--warn" style="margin-top:24px" th:if="${employer.company == null}">
+      <span>Tài khoản nhà tuyển dụng này chưa gắn với công ty.</span>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

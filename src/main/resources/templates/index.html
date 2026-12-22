@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Chuyện Nghề — Tạp chí việc làm & tuyển dụng')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span>Tạp chí việc làm · Cập nhật hôm nay</span>
+      <h1 class="display--hero">Tìm việc, và <em>hiểu điều mình đang chọn.</em></h1>
+      <p class="lede">Chuyện Nghề là nơi bạn tìm việc làm thật — kèm câu chuyện của người đi trước, khoảng lương minh bạch và những nhà tuyển dụng trả lời tử tế.</p>
+
+      <form class="searchbar" th:action="@{/jobs}" method="get" role="search" aria-label="Tìm việc làm">
+        <div class="sb-field">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input type="search" name="q" maxlength="100" placeholder="Vị trí, công ty hoặc kỹ năng" aria-label="Từ khoá tìm việc">
+        </div>
+        <div class="sb-field">
+          <select name="industry" aria-label="Ngành nghề">
+            <option value="">Tất cả ngành nghề</option>
+            <option th:each="ind : ${industries}" th:value="${ind}" th:text="${ind}"></option>
+          </select>
+        </div>
+        <div class="sb-field">
+          <select name="location" aria-label="Địa điểm">
+            <option value="">Toàn quốc</option>
+            <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}"></option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Tìm việc</button>
+      </form>
+
+      <div class="quick">
+        <span class="label">Phổ biến</span>
+        <a class="chip chip--click" th:href="@{/jobs(industry='Công nghệ thông tin')}">Công nghệ</a>
+        <a class="chip chip--click" th:href="@{/jobs(industry='Thiết kế &amp; Sáng tạo')}">Thiết kế</a>
+        <a class="chip chip--click" th:href="@{/jobs(industry='Kinh doanh &amp; Bán hàng')}">Kinh doanh</a>
+        <a class="chip chip--click" th:href="@{/jobs(type='INTERNSHIP')}">Thực tập</a>
+        <a class="chip chip--click" th:href="@{/jobs(location='Remote')}">Remote</a>
+      </div>
+      <div style="margin-top:18px"><span class="mono small text-muted"
+        th:text="${#numbers.formatInteger(activeJobCount, 1, 'POINT') + ' tin đang tuyển · ' + companyCount + ' công ty · cập nhật mỗi ngày'}">12 tin đang tuyển</span></div>
+    </div>
+
+  </section>
+
+  <section class="section" id="latest">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Mới lên bảng</div>
+          <h2>Việc làm mới nhất</h2>
+        </div>
+        <a class="btn-link" th:href="@{/jobs}">Xem tất cả việc làm</a>
+      </div>
+      <div class="grid grid--2">
+        <th:block th:each="job : ${latestJobs}">
+          <div th:replace="~{fragments/components :: jobCard(${job})}"></div>
+        </th:block>
+        <p class="text-muted" th:if="${#lists.isEmpty(latestJobs)}">Chưa có tin nào — hãy quay lại sau.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bordered">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Ngành nghề</div>
+          <h2>Tìm việc theo ngành</h2>
+        </div>
+        <a class="btn-link" th:href="@{/jobs}">Toàn bộ danh mục</a>
+      </div>
+      <div class="cats">
+        <a th:each="ind, st : ${industries}" th:href="@{/jobs(industry=${ind})}">
+          <span class="num" th:text="${#numbers.formatInteger(st.count, 2)}">01</span>
+          <span class="name" th:text="${ind}">Ngành</span>
+          <span class="count">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bordered">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Cẩm nang &amp; câu chuyện</div>
+          <h2>Chuyện nghề</h2>
+        </div>
+        <a class="btn-link" th:href="@{/handbook}">Vào tạp chí</a>
+      </div>
+      <div class="stories-grid">
+        <th:block th:each="s, st : ${stories}">
+          <div th:replace="~{fragments/components :: storyCard(${s}, ${st.index == 0})}"></div>
+        </th:block>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bordered">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="section-label">Đang tuyển dụng</div>
+          <h2>Công ty nên biết</h2>
+        </div>
+        <a class="btn-link" th:href="@{/companies}">Xem tất cả công ty</a>
+      </div>
+      <div class="grid grid--4">
+        <a class="card company-card" th:each="c : ${companies}" th:href="@{/companies/{id}(id=${c.id})}">
+          <div class="top">
+            <span class="mark" aria-hidden="true" th:text="${c.mark}">SC</span>
+            <div><h3 th:text="${c.name}">Tên công ty</h3><div class="sector" th:text="${c.sector}">Ngành</div></div>
+          </div>
+          <div class="facts"><span th:text="${c.location}">Vị trí</span><span>Xem hồ sơ →</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div class="cta-copy">
+          <div class="section-label" style="margin-bottom:12px">Dành cho nhà tuyển dụng</div>
+          <h2>Đăng tin đầu tiên miễn phí. Kiểm duyệt trước khi hiển thị.</h2>
+          <p>Mỗi tin đăng đều được kiểm duyệt thủ công, có báo cáo lượt xem và bảng theo dõi ứng viên theo từng vòng.</p>
+          <div class="row" style="margin-top:22px">
+            <a class="btn btn-accent" th:href="@{/employer/jobs/new}">Đăng tin tuyển dụng</a>
+            <a class="btn-link" th:href="@{/employer/dashboard}">Bảng điều khiển nhà tuyển dụng</a>
+          </div>
+        </div>
+        <img th:src="@{/assets/img/office-1.jpg}" alt="Không gian văn phòng sáng với bàn gỗ và cây xanh" loading="lazy">
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

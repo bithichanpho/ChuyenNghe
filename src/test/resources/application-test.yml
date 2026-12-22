@@ -1,0 +1,28 @@
+# Profile dùng cho test: H2 trong bộ nhớ, không cần SQL Server / Supabase.
+spring:
+  mail:
+    host: localhost
+    port: 2525
+    username: test@example.com
+    password: test
+  datasource:
+    url: jdbc:h2:mem:chuyennghe;DB_CLOSE_DELAY=-1;MODE=MSSQLServer
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        use_nationalized_character_data: false
+
+chuyennghe:
+  # Integration tests nghiệp vụ dùng DB sạch; DataSeeder được bật riêng trong DataSeederIntegrationTest.
+  seed:
+    enabled: false
+
+app:
+  storage:
+    cv-dir: target/test-uploads/cv
+    avatar-dir: target/test-uploads/avatars

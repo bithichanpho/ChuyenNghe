@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Cẩm nang & câu chuyện nghề — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Cẩm nang</span></div>
+    <h1>Cẩm nang &amp; chuyện nghề</h1>
+    <p class="desc">Những bài viết chúng tôi muốn đọc trước khi gửi một hồ sơ — về lương, về phỏng vấn, về những ngã rẽ nghề nghiệp có thật.</p>
+  </div>
+
+  <section class="section" style="padding-top:8px">
+    <div class="wrap">
+      <div class="stories-grid">
+        <th:block th:each="s, st : ${stories}">
+          <div th:replace="~{fragments/components :: storyCard(${s}, false)}"></div>
+        </th:block>
+      </div>
+      <p class="text-muted" th:if="${#lists.isEmpty(stories)}">Chưa có bài viết nào.</p>
+      <div class="notice notice--info" style="margin-top:28px">
+        <span>Toàn bộ bài viết trong mục này là nội dung minh hoạ cho bản demo.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

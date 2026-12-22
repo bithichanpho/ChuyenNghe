@@ -1,0 +1,47 @@
+target/
+bin/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.classpath
+.factorypath
+.project
+.settings/
+.apt_generated/
+.springBeans
+.sts4-cache
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+build/
+
+# Runtime data
+/data/
+*.log
+/uploads/
+
+# Local secrets/config
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# OS/editor
+.DS_Store
+Thumbs.db
+
+# AWS Elastic Beanstalk bundle
+target/bundle/
+*.zip
+"" 
+"chuyennghe-ses-cli_accessKeys.csv" 
+"smtp-credentials.csv" 
+"*.csv" 

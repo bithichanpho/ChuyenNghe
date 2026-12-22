@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Đăng ký — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main class="auth-wrap">
+  <div class="auth-card" style="width:min(520px,100%)">
+    <h1>Tạo tài khoản</h1>
+    <p class="sub">Một tài khoản cho cả hành trình — sau khi đăng ký, hãy xác minh email qua Gmail trước khi đăng nhập.</p>
+
+    <form th:action="@{/register}" method="post" th:object="${form}">
+      <div class="notice notice--warn" style="margin-bottom:16px" th:if="${#fields.hasGlobalErrors()}">
+        <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Lỗi</span>
+      </div>
+      <div class="field" th:classappend="${#fields.hasErrors('role')} ? 'field--error'">
+        <fieldset style="border:none;padding:0;margin:0 0 6px">
+        <legend class="field-label" style="margin-bottom:10px">Bạn tham gia với vai trò</legend>
+        <div class="role-pick">
+          <label>
+            <input type="radio" name="role" value="CANDIDATE" th:checked="${form.role == null or form.role.name() == 'CANDIDATE'}">
+            <span class="t">Ứng viên</span><span class="d">Tìm việc, tạo CV, theo dõi đơn ứng tuyển.</span>
+          </label>
+          <label>
+            <input type="radio" name="role" value="EMPLOYER" th:checked="${form.role != null and form.role.name() == 'EMPLOYER'}">
+            <span class="t">Nhà tuyển dụng</span><span class="d">Đăng tin, quản lý tin và hồ sơ ứng viên.</span>
+          </label>
+        </div>
+          <div class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Vai trò không hợp lệ.</div>
+        </fieldset>
+      </div>
+
+      <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'field--error'">
+        <label class="field-label" for="fullName">Họ và tên <span class="req">*</span></label>
+        <input class="input" id="fullName" type="text" maxlength="120" th:field="*{fullName}" autocomplete="name" placeholder="Nguyễn Văn A">
+        <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</div>
+      </div>
+
+      <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'field--error'">
+        <label class="field-label" for="email">Email <span class="req">*</span></label>
+        <input class="input" id="email" type="email" maxlength="150" th:field="*{email}" autocomplete="email" placeholder="ten@example.com">
+        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</div>
+      </div>
+
+      <div>
+        <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'field--error'">
+          <label class="field-label" for="password">Mật khẩu <span class="req">*</span></label>
+          <input class="input" id="password" type="password" minlength="8" maxlength="72" th:field="*{password}" autocomplete="new-password" placeholder="Ít nhất 8 ký tự">
+          <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'field--error'">
+          <label class="field-label" for="confirmPassword">Nhập lại mật khẩu <span class="req">*</span></label>
+          <input class="input" id="confirmPassword" type="password" minlength="8" maxlength="72" th:field="*{confirmPassword}" autocomplete="new-password">
+          <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Lỗi</div>
+        </div>
+      </div>
+
+      <div id="companyFields" style="display:none">
+        <div class="field" th:classappend="${#fields.hasErrors('companyName')} ? 'field--error'">
+          <label class="field-label" for="companyName">Tên công ty</label>
+          <input class="input" id="companyName" type="text" maxlength="150" th:field="*{companyName}" placeholder="Ví dụ: Sông Cái Digital">
+          <div class="field-error" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}">Lỗi</div>
+          <div class="field-hint">Nếu công ty đã có trên Chuyện Nghề, nhập đúng tên để tham gia công ty đó — bạn cũng có thể bổ sung sau khi đăng nhập.</div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('companySector')} ? 'field--error'">
+          <label class="field-label" for="companySector">Ngành của công ty</label>
+          <input class="input" id="companySector" type="text" maxlength="120" th:field="*{companySector}" placeholder="Ví dụ: Công nghệ thông tin">
+          <div class="field-error" th:if="${#fields.hasErrors('companySector')}" th:errors="*{companySector}">Lỗi</div>
+        </div>
+      </div>
+
+      <div class="field" th:classappend="${termsError != null} ? 'field--error'">
+      <label class="check"><input type="checkbox" name="termsAccepted" value="true" required th:checked="${termsAccepted == true}"> <span>Tôi đồng ý với <a th:href="@{/terms}" style="text-decoration:underline">Điều khoản dịch vụ</a> và <a th:href="@{/privacy}" style="text-decoration:underline">Chính sách quyền riêng tư</a>.</span></label>
+      <div class="field-error" th:if="${termsError != null}" th:text="${termsError}">Bạn cần đồng ý với điều khoản.</div>
+      </div>
+      <div class="notice notice--info" style="margin-top:12px"><span>Sau khi tạo tài khoản, Chuyện Nghề sẽ gửi một liên kết xác minh tới email này. Tài khoản chưa xác minh sẽ chưa thể đăng nhập.</span></div>
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:8px">Tạo tài khoản</button>
+    </form>
+
+    <p class="auth-alt">Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

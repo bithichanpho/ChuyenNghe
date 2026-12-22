@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: ${SUPABASE_DB_URL}
+    username: ${SUPABASE_DB_USERNAME}
+    password: ${SUPABASE_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+    show-sql: false
+    open-in-view: false
+
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: false
+
+logging:
+  level:
+    org.hibernate.SQL: info
+    vn.chuyennghe: debug
+
+# Supabase là database từ xa: không kế thừa mặc định seed development.
+# Chỉ bật bằng biến môi trường khi chủ động dùng một project Supabase development.
+chuyennghe:
+  seed:
+    enabled: ${CHUYENNGHE_SEED:${APP_SEED_DEMO_DATA:false}}
+    recruitment-test: ${CHUYENNGHE_SEED_RECRUITMENT_TEST:false}

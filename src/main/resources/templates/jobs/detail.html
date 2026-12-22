@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${job.title} + ' — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="crumbs" style="margin-top:18px">
+      <a th:href="@{/}">Trang chủ</a><span class="sep">/</span>
+      <a th:href="@{/jobs(industry=${job.industry})}" th:text="${job.industry}">Ngành</a><span class="sep">/</span>
+      <span th:text="${job.title}">Tin</span>
+    </div>
+
+    <div class="jd-head">
+      <div class="mark" aria-hidden="true" th:text="${job.company.mark}">SC</div>
+      <div>
+        <h1 th:text="${job.title}">Tiêu đề</h1>
+        <div class="sub"><a th:href="@{/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a> ·
+          <th:block th:if="${job.location != job.employmentType.label}"><span th:text="${job.location}">Địa điểm</span> · </th:block>
+          <span th:text="${job.employmentType.label}">Loại hình</span></div>
+        <div class="row">
+          <span class="chip chip--accent" th:text="${job.salaryText}">Lương</span>
+          <span class="chip" th:each="tag : ${job.tagList}" th:text="${tag}">Tag</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="jd-grid">
+      <div>
+        <section class="jd-section" style="border-top:none;padding-top:4px">
+          <h2>Mô tả công việc</h2>
+          <ul><li th:each="line : ${job.descriptionLines}" th:text="${line}">…</li></ul>
+        </section>
+        <section class="jd-section">
+          <h2>Yêu cầu ứng viên</h2>
+          <ul><li th:each="line : ${job.requirementLines}" th:text="${line}">…</li></ul>
+        </section>
+        <section class="jd-section" th:if="${!#lists.isEmpty(job.benefitLines)}">
+          <h2>Quyền lợi</h2>
+          <ul><li th:each="line : ${job.benefitLines}" th:text="${line}">…</li></ul>
+        </section>
+        <section class="jd-section">
+          <h2>Cách ứng tuyển</h2>
+          <p class="text-muted">Bấm <b>Ứng tuyển ngay</b> để chọn một trong hai cách: tải CV PDF từ máy hoặc dùng hồ sơ trên website. Khi dùng hồ sơ website, bạn có thể chỉnh nội dung cho phù hợp Job và hệ thống sẽ lưu thay đổi vào hồ sơ tài khoản. Hạn nhận hồ sơ: <b class="mono" th:text="${job.deadlineText}">—</b>.
+            Lượt xem tin: <span class="mono" th:text="${job.views}">0</span>. Số lượng cần tuyển: <span class="mono" th:text="${job.quantity}">1</span>.</p>
+        </section>
+      </div>
+
+      <aside class="jd-aside">
+        <div class="card apply-card">
+          <div class="mono" style="font-size:15px;color:var(--ok);margin-bottom:4px" th:text="${job.salaryText}">Lương</div>
+          <div class="deadline">Hạn nộp: <span th:text="${job.deadlineText}">—</span> · <span th:text="${job.employmentType.label}">Loại hình</span> · Cần tuyển <b th:text="${job.quantity}">1</b> người</div>
+
+          <th:block th:if="${currentUser == null}">
+            <a class="btn btn-accent btn-block" th:href="@{/login}">Đăng nhập để ứng tuyển</a>
+          </th:block>
+
+          <th:block th:if="${currentUser != null and currentUser.candidate}">
+            <div th:if="${job.isDeadlinePassedAt(T(java.time.LocalDate).now()) and !applied}" class="notice notice--warn" style="margin-bottom:12px">
+              <span>Tin này đã hết hạn nhận hồ sơ.</span>
+            </div>
+            <div th:if="${applied}" class="notice notice--ok" style="margin-bottom:12px">
+              <span>Bạn đang có một đơn ứng tuyển chưa kết thúc cho tin này. Theo dõi trong mục <a th:href="@{/candidate/applications}" style="text-decoration:underline">Đơn ứng tuyển</a>.</span>
+            </div>
+            <div th:if="${hasPreviousApplication and !applied and reapplyAvailable}" class="notice notice--info" style="margin-bottom:12px">
+              <span>Bạn đã từng ứng tuyển tin này. Attempt trước đã kết thúc nên bạn có thể <b>nộp lại</b> một hồ sơ mới.</span>
+            </div>
+            <div th:if="${hasPreviousApplication and !applied and !reapplyAvailable}" class="notice notice--ok" style="margin-bottom:12px">
+              <span>Bạn đã được tuyển cho vị trí này. Hệ thống không cho phép nộp thêm attempt cho cùng tin.</span>
+            </div>
+            <a class="btn btn-accent btn-block" th:if="${!applied and !job.isDeadlinePassedAt(T(java.time.LocalDate).now()) and reapplyAvailable}" th:href="@{/candidate/apply/{id}(id=${job.id})}" th:text="${hasPreviousApplication} ? 'Ứng tuyển lại' : 'Ứng tuyển ngay'">Ứng tuyển ngay</a>
+            <form th:action="@{/candidate/save/{id}(id=${job.id})}" method="post" style="margin-top:10px">
+              <input type="hidden" name="back" th:value="@{/jobs/{id}(id=${job.id})}">
+              <button class="btn btn-ghost btn-block" type="submit" th:text="${saved} ? 'Đã lưu — bỏ lưu' : 'Lưu tin này'">Lưu tin này</button>
+            </form>
+          </th:block>
+
+          <th:block th:if="${currentUser != null and !currentUser.candidate}">
+            <div class="notice" style="margin-top:6px"><span>Bạn đang đăng nhập với vai trò <b th:text="${currentUser.roleLabel}">…</b>. Chức năng ứng tuyển dành cho tài khoản ứng viên.</span></div>
+          </th:block>
+
+          <div class="notice" style="margin-top:16px">
+            <span>Hồ sơ của bạn chỉ được chia sẻ với nhà tuyển dụng của tin này.</span>
+          </div>
+        </div>
+
+        <div class="card card--pad">
+          <div class="section-label" style="margin-bottom:12px">Về công ty</div>
+          <div class="row" style="margin-bottom:10px">
+            <span class="mark" style="width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-style:italic;border:1px solid var(--hairline);background:var(--surface-2)" th:text="${job.company.mark}">SC</span>
+            <div>
+              <div style="font-weight:600"><a th:href="@{/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a></div>
+              <div class="small text-muted" th:text="${job.company.sector}">Ngành</div>
+            </div>
+          </div>
+          <a class="btn-link small" th:href="@{/companies/{id}(id=${job.company.id})}">Xem trang công ty</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section section--bordered" style="padding-top:40px">
+      <div class="section-head">
+        <div><div class="section-label">Có thể bạn quan tâm</div><h2 style="font-size:28px">Việc làm tương tự</h2></div>
+      </div>
+      <div class="grid grid--3">
+        <th:block th:each="sim : ${similarJobs}">
+          <div th:replace="~{fragments/components :: jobCard(${sim})}"></div>
+        </th:block>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

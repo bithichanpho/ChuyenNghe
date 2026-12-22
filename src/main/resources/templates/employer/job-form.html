@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Đăng tin tuyển dụng — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('new')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><a th:href="@{/employer/jobs}">Quản lý tin</a><span class="sep">/</span><span th:text="${editing} ? 'Sửa tin' : 'Đăng tin'">Đăng tin</span></div>
+        <h1 style="margin-top:10px" th:text="${editing} ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'">Đăng tin</h1>
+        <p class="desc">Điền thông tin, xem trước thẻ tin bên phải. Tin gửi đi sẽ vào hàng chờ để quản trị viên kiểm duyệt.</p>
+      </div>
+    </div>
+
+    <div class="cv-grid" style="padding-top:6px">
+      <form id="postForm" th:action="@{/employer/jobs/save}" method="post" th:object="${form}">
+        <input type="hidden" name="id" th:if="${form.id != null}" th:value="${form.id}">
+        <input type="hidden" name="version" th:if="${form.id != null}" th:value="${form.version}">
+
+        <div class="notice notice--warn" style="margin-bottom:18px" th:if="${#fields.hasGlobalErrors()}">
+          <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Lỗi</span>
+        </div>
+
+        <div class="notice notice--warn" style="margin-bottom:18px" th:if="${editing and job != null and job.status.name() == 'ACTIVE'}">
+          <span>Tin đang hiển thị công khai. Thay đổi nhỏ được cập nhật ngay; thay đổi nội dung quan trọng sẽ chuyển lại hàng chờ duyệt.</span>
+        </div>
+        <div class="notice notice--warn" style="margin-bottom:18px" th:if="${editing and job != null and job.status.name() == 'PENDING_APPROVAL'}">
+          <span>Tin đang chờ duyệt — thay đổi sẽ tiếp tục chờ quản trị viên duyệt.</span>
+        </div>
+        <div class="notice notice--warn" style="margin-bottom:18px" th:if="${editing and job != null and job.status.name() == 'REJECTED'}">
+          <span>Tin đã bị yêu cầu chỉnh sửa — lưu để gửi quản trị viên duyệt lại.</span>
+        </div>
+
+        <section class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Thông tin vị trí</h3></div>
+          <div class="panel-body">
+            <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'field--error'">
+              <label class="field-label" for="pTitle">Tiêu đề tin <span class="req">*</span></label>
+              <input class="input" id="pTitle" type="text" required maxlength="200" th:field="*{title}" placeholder="Ví dụ: Lập trình viên Front-end (ReactJS)">
+              <div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Lỗi</div>
+            </div>
+            <div class="form-grid">
+              <div class="field" th:classappend="${#fields.hasErrors('industry')} ? 'field--error'">
+                <label class="field-label" for="pIndustry">Ngành nghề <span class="req">*</span></label>
+                <select class="select" id="pIndustry" required th:field="*{industry}">
+                  <option value="">— Chọn ngành —</option>
+                  <option th:each="ind : ${industries}" th:value="${ind}" th:text="${ind}"></option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('industry')}" th:errors="*{industry}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('location')} ? 'field--error'">
+                <label class="field-label" for="pLocation">Địa điểm <span class="req">*</span></label>
+                <select class="select" id="pLocation" required th:field="*{location}">
+                  <option value="">— Chọn địa điểm —</option>
+                  <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}"></option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('employmentType')} ? 'field--error'">
+                <label class="field-label" for="pType">Loại hình <span class="req">*</span></label>
+                <select class="select" id="pType" required th:field="*{employmentType}">
+                  <option value="">— Chọn loại hình —</option>
+                  <option th:each="t : ${employmentTypes}" th:value="${t.name()}" th:text="${t.label}"></option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('employmentType')}" th:errors="*{employmentType}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('level')} ? 'field--error'">
+                <label class="field-label" for="pLevel">Cấp bậc <span class="req">*</span></label>
+                <select class="select" id="pLevel" required th:field="*{level}">
+                  <option value="">— Chọn cấp bậc —</option>
+                  <option th:each="lv : ${jobLevels}" th:value="${lv.name()}" th:text="${lv.label}"></option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('level')}" th:errors="*{level}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('salaryMin')} ? 'field--error'">
+                <label class="field-label" for="pSalaryMin">Lương tối thiểu (triệu)</label>
+                <input class="input" id="pSalaryMin" type="number" min="1" max="1000" th:field="*{salaryMin}" placeholder="18">
+                <div class="field-error" th:if="${#fields.hasErrors('salaryMin')}" th:errors="*{salaryMin}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('salaryMax')} ? 'field--error'">
+                <label class="field-label" for="pSalaryMax">Lương tối đa (triệu)</label>
+                <input class="input" id="pSalaryMax" type="number" min="1" max="1000" th:field="*{salaryMax}" placeholder="28">
+                <div class="field-hint">Để trống cả hai nếu muốn ghi "Thương lượng".</div>
+                <div class="field-error" th:if="${#fields.hasErrors('salaryMax')}" th:errors="*{salaryMax}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('deadline')} ? 'field--error'">
+                <label class="field-label" for="pDeadline">Hạn nhận hồ sơ</label>
+                <input class="input" id="pDeadline" type="date" required th:field="*{deadline}">
+                <div class="field-error" th:if="${#fields.hasErrors('deadline')}" th:errors="*{deadline}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'field--error'">
+                <label class="field-label" for="pQuantity">Số lượng cần tuyển <span class="req">*</span></label>
+                <input class="input" id="pQuantity" type="number" required min="1" max="1000" th:field="*{quantity}" placeholder="1">
+                <div class="field-hint">Tin sẽ tự động đóng khi đủ số ứng viên đã nhận offer.</div>
+                <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('tags')} ? 'field--error'">
+                <label class="field-label" for="pTags">Từ khoá (phân tách bằng dấu phẩy)</label>
+                <input class="input" id="pTags" type="text" th:field="*{tags}" maxlength="300" placeholder="ReactJS, TypeScript, Hybrid">
+                <div class="field-error" th:if="${#fields.hasErrors('tags')}" th:errors="*{tags}">Lỗi</div>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" th:field="*{negotiable}"> Ghi "Thương lượng" thay cho khoảng lương</label>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:22px">
+          <div class="panel-head"><h3>Nội dung tin</h3></div>
+          <div class="panel-body">
+            <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'field--error'">
+              <label class="field-label" for="pDescription">Mô tả công việc <span class="req">*</span></label>
+              <textarea class="textarea" id="pDescription" required maxlength="4000" th:field="*{description}" style="min-height:130px" placeholder="Mỗi dòng bắt đầu bằng dấu gạch ngang…"></textarea>
+              <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Lỗi</div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('requirements')} ? 'field--error'">
+              <label class="field-label" for="pRequirements">Yêu cầu ứng viên <span class="req">*</span></label>
+              <textarea class="textarea" id="pRequirements" required maxlength="4000" th:field="*{requirements}" style="min-height:110px"></textarea>
+              <div class="field-error" th:if="${#fields.hasErrors('requirements')}" th:errors="*{requirements}">Lỗi</div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('benefits')} ? 'field--error'">
+              <label class="field-label" for="pBenefits">Quyền lợi</label>
+              <textarea class="textarea" id="pBenefits" th:field="*{benefits}" maxlength="3000" style="min-height:90px"></textarea>
+              <div class="field-error" th:if="${#fields.hasErrors('benefits')}" th:errors="*{benefits}">Lỗi</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="row">
+          <button class="btn btn-primary" type="submit" th:text="${editing} ? 'Lưu thay đổi' : 'Gửi duyệt tin'">Gửi duyệt tin</button>
+          <a class="btn btn-ghost" th:href="@{/employer/jobs}">Huỷ</a>
+        </div>
+      </form>
+
+      <aside class="cv-preview" aria-label="Xem trước thẻ tin">
+        <div class="section-label" style="margin-bottom:10px">Xem trước thẻ tin</div>
+        <div class="job-card">
+          <div class="mark" aria-hidden="true" th:text="${currentUser.company != null ? currentUser.company.mark : 'SC'}">SC</div>
+          <div>
+            <h3 th:text="${form.title != null and !form.title.isBlank() ? form.title : 'Tiêu đề tin tuyển dụng'}">Tiêu đề</h3>
+            <div class="company"><span th:text="${currentUser.company != null ? currentUser.company.name : 'Công ty'}">Công ty</span> · <span th:text="${form.industry != null ? form.industry : 'Ngành'}">Ngành</span></div>
+            <div class="meta">
+              <span th:text="${form.location != null ? form.location : 'Địa điểm'}">Địa điểm</span>
+              <span th:text="${form.employmentType != null ? form.employmentType.label : 'Loại hình'}">Loại hình</span>
+              <span class="mono" th:text="${form.salaryPreview}">Lương</span>
+            </div>
+          </div>
+          <div class="side"><span class="mono text-muted small">Vừa xong</span></div>
+        </div>
+        <div class="notice notice--warn" style="margin-top:16px">
+          <span>Tin sẽ hiển thị công khai sau khi quản trị viên duyệt.</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

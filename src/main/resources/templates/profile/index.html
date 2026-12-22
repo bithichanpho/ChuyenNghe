@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Hồ sơ tài khoản — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Hồ sơ tài khoản</span></div>
+    <h1 style="margin-top:10px">Hồ sơ tài khoản</h1>
+    <p class="desc">Cập nhật thông tin cơ bản, ảnh đại diện và mật khẩu của bạn.</p>
+  </div>
+
+  <div class="wrap" style="padding-bottom:50px">
+    <div class="dash-grid">
+      <section class="panel">
+        <div class="panel-head"><h3>Thông tin cơ bản</h3></div>
+        <div class="panel-body">
+          <form th:action="@{/profile/basic}" method="post" th:object="${profileForm}">
+            <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? ' field--error'">
+              <label class="field-label" for="fullName">Họ và tên <span class="req">*</span></label>
+              <input class="input" id="fullName" type="text" maxlength="120" th:field="*{fullName}" autocomplete="name">
+              <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Email</label>
+              <input class="input" type="text" th:value="${profileUser.email}" disabled>
+              <div class="field-hint">Email đăng nhập hiện tại không đổi ở trang này.</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Vai trò</label>
+              <input class="input" type="text" th:value="${profileUser.roleLabel}" disabled>
+            </div>
+            <button class="btn btn-primary" type="submit">Lưu thông tin</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h3>Ảnh đại diện</h3></div>
+        <div class="panel-body">
+          <div class="row" style="align-items:center;gap:16px">
+            <div th:if="${profileUser.hasAvatar}">
+              <img th:src="@{/profile/avatar}" alt="Ảnh đại diện" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:1px solid var(--line)">
+            </div>
+            <div class="avatar avatar--ink" style="width:88px;height:88px;font-size:24px" th:unless="${profileUser.hasAvatar}" th:text="${profileUser.initials}">MA</div>
+            <div>
+              <div class="small text-muted">JPG hoặc PNG, tối đa 2 MB.</div>
+              <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" style="margin-top:12px">
+                <div class="field" th:classappend="${avatarError != null} ? ' field--error'">
+                  <input class="input" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required>
+                  <div class="field-error" th:if="${avatarError != null}" th:text="${avatarError}">Ảnh đại diện không hợp lệ</div>
+                </div>
+                <button class="btn btn-ghost" type="submit">Cập nhật avatar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+      <div class="panel-head"><h3>Đổi mật khẩu</h3></div>
+      <div class="panel-body">
+        <form th:action="@{/profile/password}" method="post" th:object="${passwordForm}">
+          <div class="form-grid">
+            <div class="field" th:classappend="${#fields.hasErrors('currentPassword')} ? ' field--error'">
+              <label class="field-label" for="currentPassword">Mật khẩu hiện tại <span class="req">*</span></label>
+              <input class="input" id="currentPassword" type="password" maxlength="72" th:field="*{currentPassword}" autocomplete="current-password">
+              <div class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}">Lỗi</div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? ' field--error'">
+              <label class="field-label" for="newPassword">Mật khẩu mới <span class="req">*</span></label>
+              <input class="input" id="newPassword" type="password" minlength="8" maxlength="72" th:field="*{password}" autocomplete="new-password">
+              <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirmPassword')} ? ' field--error'">
+              <label class="field-label" for="confirmPassword">Nhập lại mật khẩu mới <span class="req">*</span></label>
+              <input class="input" id="confirmPassword" type="password" minlength="8" maxlength="72" th:field="*{confirmPassword}" autocomplete="new-password">
+              <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Lỗi</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="notice notice--info" style="margin-top:18px" th:if="${profileUser.candidate}">
+      <span>Hồ sơ/CV nghề nghiệp của ứng viên được quản lý riêng trong <a th:href="@{/candidate/profile}">Hồ sơ &amp; CV ứng viên</a>.</span>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

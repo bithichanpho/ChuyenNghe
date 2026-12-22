@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- NAVBAR + ngăn kéo menu mobile -->
+<body>
+
+<header th:fragment="navbar" class="nav">
+  <a class="brand" th:href="@{/}" aria-label="Chuyện Nghề — trang chủ">
+    <span class="brand-mark" aria-hidden="true">ch</span>
+    <span class="brand-word">Chuyện <em>Nghề</em></span>
+  </a>
+  <nav aria-label="Điều hướng chính">
+    <ul class="nav-links">
+      <li><a th:href="@{/jobs}">Việc làm</a></li>
+      <li><a th:href="@{/companies}">Công ty</a></li>
+      <li><a th:href="@{/handbook}">Cẩm nang</a></li>
+    </ul>
+  </nav>
+  <div class="nav-actions">
+    <th:block th:if="${currentUser == null}">
+      <a class="btn btn-ghost btn-sm" th:href="@{/login}">Đăng nhập</a>
+      <a class="btn btn-primary btn-sm" th:href="@{/register}">Đăng ký</a>
+    </th:block>
+    <th:block th:if="${currentUser != null}">
+      <a class="btn btn-ghost btn-sm notification-link" th:href="@{/notifications}" aria-label="Thông báo">
+        Thông báo <span class="badge badge--danger notification-badge" th:if="${unreadNotificationCount > 0}" th:text="${unreadNotificationCount}">0</span>
+      </a>
+      <a class="user-chip" th:href="@{/profile}">
+        <span th:if="${currentUser.hasAvatar}"><img th:src="@{/profile/avatar}" alt="Avatar" style="width:32px;height:32px;border-radius:50%;object-fit:cover"></span>
+        <span class="avatar avatar--ink" th:unless="${currentUser.hasAvatar}" th:text="${currentUser.initials}">MA</span>
+        <span th:text="${currentUser.fullName + ' · ' + currentUser.roleLabel}">Minh Anh</span>
+      </a>
+      <form th:action="@{/logout}" method="post" style="display:inline">
+        <button class="btn btn-ghost btn-sm" type="submit">Đăng xuất</button>
+      </form>
+    </th:block>
+    <button class="nav-toggle btn btn-ghost btn-sm" aria-expanded="false" aria-controls="navDrawer" type="button">Menu</button>
+  </div>
+</header>
+
+<div th:fragment="navDrawer" class="nav-drawer" id="navDrawer" role="dialog" aria-label="Menu điều hướng">
+  <div class="nav-drawer-panel">
+    <a th:href="@{/jobs}">Việc làm</a>
+    <a th:href="@{/companies}">Công ty</a>
+    <a th:href="@{/handbook}">Cẩm nang</a>
+    <th:block th:if="${currentUser != null}">
+      <a th:href="@{/candidate/dashboard}" th:if="${currentUser.candidate}">Khu vực ứng viên</a>
+      <a th:href="@{/employer/dashboard}" th:if="${currentUser.employer}">Khu vực nhà tuyển dụng</a>
+      <a th:href="@{/admin}" th:if="${currentUser.admin}">Trang quản trị</a>
+      <a th:href="@{/notifications}" th:if="${currentUser != null}">Thông báo</a>
+      <a th:href="@{/profile}">Hồ sơ tài khoản</a>
+    </th:block>
+    <th:block th:if="${currentUser == null}">
+      <a th:href="@{/login}">Đăng nhập</a>
+      <a th:href="@{/register}">Đăng ký</a>
+    </th:block>
+  </div>
+</div>
+
+</body>
+</html>

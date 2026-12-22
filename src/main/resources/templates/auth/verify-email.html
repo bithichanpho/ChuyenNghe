@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Xác minh email — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap page-head" style="max-width:760px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Xác minh email</span></div>
+    <h1>Xác minh email để kích hoạt tài khoản</h1>
+    <p class="desc">Mở Gmail, tìm email từ Chuyện Nghề và bấm <b>Xác minh email</b>. Tài khoản mới chưa xác minh sẽ chưa thể đăng nhập.</p>
+  </div>
+  <section class="section section--tight">
+    <div class="wrap" style="max-width:760px">
+      <div class="card card--pad">
+        <div class="notice notice--info" style="margin-bottom:18px">
+          <span>Liên kết xác minh có hiệu lực 24 giờ. Hãy kiểm tra cả thư Spam/Promotions nếu chưa thấy email.</span>
+        </div>
+        <form th:action="@{/verify-email/resend}" method="post">
+          <div class="field" th:classappend="${error != null} ? ' field--error'">
+            <label class="field-label" for="email">Email đăng ký</label>
+            <input class="input" id="email" type="email" name="email" maxlength="150" th:value="${email}" required>
+            <div class="field-error" th:if="${error != null}" th:text="${error}">Email không hợp lệ</div>
+          </div>
+          <div class="row" style="gap:10px;margin-top:14px">
+            <button class="btn btn-primary" type="submit">Gửi lại email xác minh</button>
+            <a class="btn btn-ghost" th:href="@{/login}">Quay lại đăng nhập</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

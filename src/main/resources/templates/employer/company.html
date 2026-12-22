@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Công ty của tôi — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('company')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:14px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Khu vực nhà tuyển dụng</span></div>
+    <h1 style="margin-top:10px">Công ty của tôi</h1>
+    <p class="desc">Tạo công ty mới hoặc tham gia công ty đã có trên Chuyện Nghề. Tài khoản doanh nghiệp cần được quản trị viên xác minh trước khi đăng tin.</p>
+  </div>
+
+  <div class="wrap" style="padding-bottom:40px">
+
+    <!-- Đã gắn công ty -->
+    <div th:if="${currentUser != null and currentUser.company != null}">
+      <div class="card card--pad" style="max-width:680px">
+        <div class="row row--between" style="align-items:flex-start">
+          <div>
+            <div style="font-weight:600;font-size:16px" th:text="${currentUser.company.name}">Tên công ty</div>
+            <div class="small text-muted" th:text="${currentUser.company.sector != null ? currentUser.company.sector : '—'}">Ngành</div>
+          </div>
+          <span class="badge" th:classappend="${currentUser.company.verified} ? 'badge--ok' : 'badge--warn'">
+            <span class="dot"></span>
+            <span th:text="${currentUser.company.verified} ? 'Đã xác minh' : 'Chờ xác minh'">Trạng thái</span>
+          </span>
+        </div>
+        <div class="small" style="margin-top:12px" th:if="${currentUser.company.location != null}">
+          Địa điểm: <span th:text="${currentUser.company.location}">—</span>
+        </div>
+        <div class="small" th:if="${currentUser.company.sizeLabel != null}">
+          Quy mô: <span th:text="${currentUser.company.sizeLabel}">—</span>
+        </div>
+        <div class="small" th:if="${currentUser.company.foundedYear != null}">
+          Thành lập: <span th:text="${currentUser.company.foundedYear}">—</span>
+        </div>
+        <div class="small" style="margin-top:10px;white-space:pre-line" th:if="${currentUser.company.about != null}" th:text="${currentUser.company.about}">Giới thiệu</div>
+        <div class="notice notice--warn" style="margin-top:14px" th:if="${!currentUser.company.verified}">
+          <span>Doanh nghiệp đang chờ quản trị viên xác minh. Bạn sẽ đăng tin được ngay khi doanh nghiệp và tài khoản được xác minh.</span>
+        </div>
+        <div class="small" style="margin-top:12px">
+          Trạng thái thành viên: <b th:text="${currentUser.companyMembershipStatus.label}">—</b> ·
+          Vai trò: <b th:text="${currentUser.companyMemberRoleLabel}">—</b>
+        </div>
+        <div class="notice notice--warn" style="margin-top:12px" th:if="${currentUser.companyMembershipStatus.name() == 'PENDING'}">
+          <span>Yêu cầu tham gia đã được gửi. Chỉ sau khi chủ công ty phê duyệt và quản trị viên xác minh, tài khoản mới được quản lý tuyển dụng.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chưa gắn công ty -->
+    <div th:if="${currentUser != null and currentUser.company == null}">
+      <div class="dash-grid">
+        <section class="panel">
+          <div class="panel-head"><h3>Tạo công ty mới</h3></div>
+          <div class="panel-body stack">
+            <form th:action="@{/employer/company/create}" method="post" class="stack" th:object="${createForm}">
+              <div class="field" th:classappend="${#fields.hasErrors('name')} ? ' field--error'">
+                <label class="field-label" for="name">Tên công ty <span class="req">*</span></label>
+                <input class="input" id="name" th:field="*{name}" type="text" required maxlength="150" placeholder="Ví dụ: Sông Cái Digital">
+                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('sector')} ? ' field--error'">
+                <label class="field-label" for="sector">Ngành</label>
+                <input class="input" id="sector" th:field="*{sector}" type="text" maxlength="120" placeholder="Ví dụ: Công nghệ thông tin">
+                <div class="field-error" th:if="${#fields.hasErrors('sector')}" th:errors="*{sector}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('sizeLabel')} ? ' field--error'">
+                <label class="field-label" for="sizeLabel">Quy mô</label>
+                <input class="input" id="sizeLabel" th:field="*{sizeLabel}" type="text" maxlength="50" placeholder="Ví dụ: 10–50 nhân sự">
+                <div class="field-error" th:if="${#fields.hasErrors('sizeLabel')}" th:errors="*{sizeLabel}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('location')} ? ' field--error'">
+                <label class="field-label" for="location">Địa điểm</label>
+                <input class="input" id="location" th:field="*{location}" type="text" maxlength="120" placeholder="Ví dụ: TP. Hồ Chí Minh">
+                <div class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('foundedYear')} ? ' field--error'">
+                <label class="field-label" for="foundedYear">Năm thành lập</label>
+                <input class="input" id="foundedYear" th:field="*{foundedYear}" type="text" inputmode="numeric" minlength="4" maxlength="4" pattern="\d{4}" placeholder="Ví dụ: 2019">
+                <div class="field-error" th:if="${#fields.hasErrors('foundedYear')}" th:errors="*{foundedYear}">Lỗi</div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('about')} ? ' field--error'">
+                <label class="field-label" for="about">Giới thiệu ngắn</label>
+                <textarea class="input" id="about" th:field="*{about}" maxlength="4000" rows="3" placeholder="Mô tả ngắn về công ty…"></textarea>
+                <div class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}">Lỗi</div>
+              </div>
+              <button class="btn btn-primary" type="submit">Tạo công ty</button>
+              <p class="caption">Sau khi tạo, tài khoản sẽ ở trạng thái chờ quản trị viên xác minh.</p>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>Tham gia công ty có sẵn</h3></div>
+          <div class="panel-body stack">
+            <div th:if="${!#lists.isEmpty(companies)}">
+              <p class="small">Đồng nghiệp của bạn đã tạo công ty trên Chuyện Nghề? Chọn đúng công ty để tham gia — không tạo bản ghi trùng lặp.</p>
+              <form th:action="@{/employer/company/join}" method="post" class="stack">
+                <div class="field" th:classappend="${companyJoinError != null} ? ' field--error'">
+                  <label class="field-label" for="companyId">Công ty</label>
+                  <select class="select" id="companyId" name="companyId" required>
+                    <option value="">— Chọn công ty —</option>
+                    <option th:each="c : ${companies}" th:value="${c.id}"
+                            th:text="${c.sector != null ? c.name + ' — ' + c.sector : c.name}">Công ty</option>
+                  </select>
+                  <div class="field-error" th:if="${companyJoinError != null}" th:text="${companyJoinError}">Lỗi công ty</div>
+                </div>
+                <button class="btn btn-ghost" type="submit">Tham gia công ty này</button>
+              </form>
+            </div>
+            <div class="empty empty--inline" th:if="${#lists.isEmpty(companies)}">
+              <h3>Chưa có công ty nào trên hệ thống</h3>
+              <p>Hãy dùng khung "Tạo công ty mới" bên cạnh để bắt đầu.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--tight" th:if="${currentUser.company != null and ownerCanApprove and !#lists.isEmpty(transferCandidates)}">
+    <div class="wrap">
+      <div class="panel">
+        <div class="panel-head"><h3>Chuyển quyền chủ công ty</h3></div>
+        <div class="panel-body">
+          <p class="small">Chuyển quyền chủ động cho một Recruiter đang hoạt động. Bạn sẽ tiếp tục ở lại công ty với vai trò Recruiter.</p>
+          <form th:action="@{/employer/company/transfer-ownership}" method="post" class="row" style="gap:8px;align-items:end">
+            <div class="field" style="min-width:320px;flex:1">
+              <label class="field-label" for="newOwner">Chủ công ty mới</label>
+              <select class="select" id="newOwner" name="memberId" required>
+                <option value="">— Chọn Recruiter —</option>
+                <option th:each="member : ${transferCandidates}" th:value="${member.id}" th:text="${member.fullName + ' — ' + member.email}">Recruiter</option>
+              </select>
+            </div>
+            <button class="btn btn-danger-ghost" type="submit" onclick="return confirm('Chuyển quyền chủ công ty? Bạn sẽ trở thành Recruiter.');">Chuyển quyền</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" th:if="${currentUser.company != null and !#lists.isEmpty(activeMembers)}">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="section-label">Đội ngũ tuyển dụng</div><h2 style="font-size:28px">Thành viên đang hoạt động</h2></div>
+        <span class="small text-muted">Vai trò quyết định quyền trên khu vực tuyển dụng</span>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="table" aria-label="Thành viên công ty">
+            <thead><tr><th>Thành viên</th><th>Vai trò</th><th>Trạng thái</th><th th:if="${ownerCanApprove}" style="text-align:right">Phân quyền</th></tr></thead>
+            <tbody>
+              <tr th:each="member : ${activeMembers}">
+                <td><div class="t-title" th:text="${member.fullName}">Tên</div><div class="t-sub" th:text="${member.email}">Email</div></td>
+                <td><span class="chip" th:text="${member.companyMemberRoleLabel}">Vai trò</span></td>
+                <td><span class="badge badge--ok"><span class="dot"></span>Đang hoạt động</span></td>
+                <td th:if="${ownerCanApprove}">
+                  <div class="t-actions">
+                    <form th:if="${!member.companyOwner}" th:action="@{/employer/company/members/{id}/role(id=${member.id})}" method="post" class="row" style="gap:6px">
+                      <select class="select" name="role" style="min-height:34px;padding:6px 28px 6px 10px;width:150px" aria-label="Vai trò mới">
+                        <option th:each="r : ${companyRoles}" th:value="${r.name()}" th:text="${r.label}" th:selected="${member.effectiveCompanyMemberRole == r}"></option>
+                      </select>
+                      <button class="btn btn-ghost btn-sm" type="submit">Lưu quyền</button>
+                    </form>
+                    <form th:if="${!member.companyOwner}" th:action="@{/employer/company/members/{id}/remove(id=${member.id})}" method="post" onsubmit="return confirm('Xoá thành viên này khỏi công ty?');">
+                      <button class="btn btn-danger-ghost btn-sm" type="submit">Xoá</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" th:if="${currentUser.company != null and ownerCanApprove}">
+    <div class="wrap">
+      <div class="section-head"><div><div class="section-label">Quản trị thành viên</div><h2 style="font-size:28px">Yêu cầu tham gia</h2></div></div>
+      <div class="table-card" th:if="${!#lists.isEmpty(pendingMembers)}">
+        <div class="table-scroll">
+          <table class="table" aria-label="Yêu cầu tham gia công ty">
+            <thead><tr><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th style="text-align:right">Xử lý</th></tr></thead>
+            <tbody>
+              <tr th:each="member : ${pendingMembers}">
+                <td th:text="${member.fullName}">Ứng viên</td>
+                <td th:text="${member.email}">email</td>
+                <td><span class="badge badge--warn">Chờ chủ công ty duyệt</span></td>
+                <td>
+                  <div class="t-actions">
+                    <form th:action="@{/employer/company/members/{id}/approve(id=${member.id})}" method="post"><button class="btn btn-ghost btn-sm" type="submit">Phê duyệt</button></form>
+                    <form th:action="@{/employer/company/members/{id}/reject(id=${member.id})}" method="post"><button class="btn btn-danger-ghost btn-sm" type="submit">Từ chối</button></form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="empty empty--inline" th:if="${#lists.isEmpty(pendingMembers)}" style="padding:24px 18px">
+        <h3>Không có yêu cầu đang chờ</h3>
+        <p>Nhân sự muốn tham gia công ty sẽ xuất hiện ở đây để chủ công ty phê duyệt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" th:if="${currentUser.company != null}">
+    <div class="wrap">
+      <div class="section-head"><div><div class="section-label">Hồ sơ công ty</div><h2 style="font-size:28px">Cập nhật thông tin</h2></div></div>
+      <form class="panel" th:if="${ownerCanApprove}" th:action="@{/employer/company/update}" method="post" th:object="${updateForm}">
+        <input type="hidden" th:field="*{expectedVersion}">
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field" th:classappend="${#fields.hasErrors('sector')} ? ' field--error'"><label class="field-label" for="usector">Ngành</label><input class="input" id="usector" maxlength="120" th:field="*{sector}"><div class="field-error" th:if="${#fields.hasErrors('sector')}" th:errors="*{sector}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('sizeLabel')} ? ' field--error'"><label class="field-label" for="usizeLabel">Quy mô</label><input class="input" id="usizeLabel" maxlength="50" th:field="*{sizeLabel}"><div class="field-error" th:if="${#fields.hasErrors('sizeLabel')}" th:errors="*{sizeLabel}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('location')} ? ' field--error'"><label class="field-label" for="ulocation">Địa điểm</label><input class="input" id="ulocation" maxlength="120" th:field="*{location}"><div class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('foundedYear')} ? ' field--error'"><label class="field-label" for="ufoundedYear">Năm thành lập</label><input class="input" id="ufoundedYear" inputmode="numeric" minlength="4" maxlength="4" pattern="\d{4}" th:field="*{foundedYear}"><div class="field-error" th:if="${#fields.hasErrors('foundedYear')}" th:errors="*{foundedYear}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('gallery1')} ? ' field--error'"><label class="field-label" for="ugallery1">Ảnh 1</label><input class="input" id="ugallery1" maxlength="120" th:field="*{gallery1}"><div class="field-error" th:if="${#fields.hasErrors('gallery1')}" th:errors="*{gallery1}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('gallery2')} ? ' field--error'"><label class="field-label" for="ugallery2">Ảnh 2</label><input class="input" id="ugallery2" maxlength="120" th:field="*{gallery2}"><div class="field-error" th:if="${#fields.hasErrors('gallery2')}" th:errors="*{gallery2}">Lỗi</div></div>
+          </div>
+          <div class="field" style="margin-top:16px" th:classappend="${#fields.hasErrors('about')} ? ' field--error'"><label class="field-label" for="uabout">Giới thiệu</label><textarea class="textarea" id="uabout" maxlength="4000" th:field="*{about}"></textarea><div class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}">Lỗi</div></div>
+          <div class="field" style="margin-top:16px" th:classappend="${#fields.hasErrors('valuesText')} ? ' field--error'"><label class="field-label" for="uvaluesText">Giá trị văn hoá (mỗi dòng một giá trị)</label><textarea class="textarea" id="uvaluesText" maxlength="1000" th:field="*{valuesText}"></textarea><div class="field-error" th:if="${#fields.hasErrors('valuesText')}" th:errors="*{valuesText}">Lỗi</div></div>
+          <button class="btn btn-primary" style="margin-top:16px" type="submit">Lưu thông tin công ty</button>
+        </div>
+      </form>
+      <div class="notice" th:if="${!ownerCanApprove}"><span>Chỉ chủ công ty mới được chỉnh sửa hồ sơ công ty. Thành viên khác chỉ có thể xem.</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:chuyennghe_test;DB_CLOSE_DELAY=-1;MODE=MSSQLServer
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+chuyennghe:
+  seed:
+    enabled: false
+app:
+  notification-email:
+    enabled: false
+  storage:
+    cv-dir: target/test-uploads/cv
+    avatar-dir: target/test-uploads/avatars

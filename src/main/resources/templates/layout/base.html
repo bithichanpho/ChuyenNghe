@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!--
+  LAYOUT BASE — Chuyện Nghề
+  Chứa các mảnh khung trang dùng chung: <head> (CSS) và scripts cuối trang.
+  Các thành phần khác nằm trong: fragments/navbar.html · fragments/footer.html · fragments/components.html
+-->
+<body>
+
+<!-- ==================== HEAD (CSS + meta) ==================== -->
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Chuyện Nghề</title>
+  <link rel="stylesheet" th:href="@{/assets/css/fonts.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/components.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/pages.css}">
+</head>
+
+<!-- ==================== SCRIPTS ==================== -->
+<th:block th:fragment="scripts">
+  <script th:src="@{/assets/js/app-web.js}"></script>
+</th:block>
+
+</body>
+</html>

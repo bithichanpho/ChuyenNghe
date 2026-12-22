@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Lịch sử phỏng vấn — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('candidates')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main><div class="wrap wrap--narrow" style="padding-bottom:50px">
+  <div class="crumbs"><a th:href="@{/employer/candidates}">Ứng viên</a><span class="sep">/</span><span>Lịch phỏng vấn</span></div>
+  <h1 style="margin-top:10px">Lịch sử phỏng vấn</h1>
+  <p class="desc"><b th:text="${candidateName}">Ứng viên</b> · <a th:if="${jobId != null and canManageInterviews}" th:href="@{/employer/jobs/{id}/edit(id=${jobId})}" th:text="${jobTitle}">Vị trí</a><span th:unless="${jobId != null and canManageInterviews}" th:text="${jobTitle}">Vị trí</span></p>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-head"><h3 th:text="${interviews.size() + ' vòng phỏng vấn'}">0 vòng phỏng vấn</h3><a class="btn btn-primary btn-sm" th:if="${canManageInterviews and (applicationStatus.name() == 'SCREENING' or (applicationStatus.name() == 'INTERVIEW' and (interviews.isEmpty() or interviews.get(interviews.size()-1).status.name() == 'COMPLETED' or interviews.get(interviews.size()-1).status.name() == 'DECLINED' or interviews.get(interviews.size()-1).status.name() == 'CANCELLED' or interviews.get(interviews.size()-1).status.name() == 'NO_SHOW')))}" th:href="@{/employer/applications/{id}/interview(id=${applicationId})}">+ Tạo vòng mới</a></div>
+    <div class="panel-body">
+      <div class="empty empty--inline" th:if="${#lists.isEmpty(interviews)}"><h3>Chưa có vòng phỏng vấn</h3><p>Vòng đầu tiên sẽ được tạo sau khi hồ sơ chuyển sang bước Phỏng vấn.</p></div>
+      <article th:each="iv : ${interviews}" style="padding:16px 0;border-bottom:1px solid var(--hairline)">
+        <div class="row row--between" style="gap:12px"><div><div class="mono micro text-muted" th:text="${'VÒNG ' + iv.roundNumber}">VÒNG 1</div><h3 style="margin:4px 0" th:text="${iv.displayTitle}">Vòng kỹ thuật</h3><div class="small text-muted"><span th:text="${iv.scheduledText}">—</span> · <span th:text="${iv.interviewerDisplayName}">Interviewer</span> · <span th:text="${iv.location != null ? iv.location : 'Online'}">Online</span></div></div><span class="badge" th:classappend="${iv.status.cssClass}" th:text="${iv.status.label}">Trạng thái</span></div>
+        <div class="small" style="margin-top:8px" th:if="${iv.note != null}" th:text="${iv.note}">Ghi chú</div>
+        <div class="small" style="margin-top:8px" th:if="${iv.result != null}" th:text="${'Kết quả: ' + iv.result}">Kết quả</div>
+        <div class="small" style="margin-top:8px" th:if="${iv.rescheduleRequestedAt != null}">Ứng viên yêu cầu đổi sang <b th:text="${#temporals.format(iv.requestedScheduledAt, 'dd/MM/yyyy HH:mm')}">—</b>.</div>
+        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" th:if="${iv.meetingUrl != null and !iv.meetingUrl.isBlank()}" th:href="${iv.meetingUrl}" target="_blank" rel="noopener noreferrer">Mở link phỏng vấn</a><a class="btn btn-ghost btn-sm" th:href="@{/employer/applications/{id}/evaluation(id=${applicationId},roundId=${iv.id})}" th:if="${iv.interviewerUser != null or canManageInterviews}">Scorecard vòng này</a><a class="btn btn-ghost btn-sm" th:href="@{/employer/interviews/{id}/edit(id=${iv.id})}" th:if="${canManageInterviews and (iv.status.name() == 'SCHEDULED' or iv.status.name() == 'CONFIRMED')}">Sửa lịch vòng này</a><form th:if="${currentUser != null and (canManageInterviews or (currentUser.interviewer and iv.interviewerUser != null and currentUser.id == iv.interviewerUser.id)) and (iv.status.name() == 'SCHEDULED' or iv.status.name() == 'CONFIRMED') and iv.scheduledAt != null and !iv.scheduledAt.isAfter(now)}" th:action="@{/employer/interviews/{id}/complete(id=${iv.id})}" method="post" style="display:flex;gap:6px;flex-wrap:wrap" onsubmit="return confirm('Xác nhận vòng phỏng vấn này đã hoàn thành?');"><input type="hidden" name="version" th:value="${iv.version}"><input class="input" name="result" required maxlength="1000" placeholder="Nhập kết quả phỏng vấn" style="min-height:34px"><button class="btn btn-primary btn-sm" type="submit">Xác nhận hoàn thành</button></form></div>
+      </article>
+    </div>
+  </div>
+</div></main>
+<footer th:replace="~{fragments/footer :: footer}"></footer><th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body></html>

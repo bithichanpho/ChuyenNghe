@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- CÁC THÀNH PHẦN NHỎ dùng lại: thông báo, subnav, thẻ việc làm, thẻ bài viết -->
+<body>
+
+<!-- Flash: thông báo thành công / lỗi của phiên -->
+<div th:fragment="flash" class="toast-region" id="flashRegion">
+  <div class="toast" th:if="${success}" role="status">
+    <span class="mono" aria-hidden="true">✓</span><span th:text="${success}">OK</span>
+  </div>
+  <div class="toast toast--warn" th:if="${error}" role="status">
+    <span class="mono" aria-hidden="true">!</span><span th:text="${error}">Lỗi</span>
+  </div>
+  <div class="toast" th:if="${info}" role="status">
+    <span class="mono" aria-hidden="true">i</span><span th:text="${info}">Thông tin</span>
+  </div>
+</div>
+
+<!-- Subnav ứng viên -->
+<nav th:fragment="subnavCandidate(active)" class="subnav" aria-label="Khu vực ứng viên">
+  <div class="subnav-inner">
+    <a th:href="@{/candidate/dashboard}" th:classappend="${active == 'dashboard'} ? 'active-nav'">Tổng quan</a>
+    <a th:href="@{/candidate/profile}" th:classappend="${active == 'profile'} ? 'active-nav'">Hồ sơ &amp; CV</a>
+    <a th:href="@{/candidate/applications}" th:classappend="${active == 'applications'} ? 'active-nav'">Đơn ứng tuyển</a>
+  </div>
+</nav>
+
+<!-- Subnav nhà tuyển dụng -->
+<nav th:fragment="subnavEmployer(active)" class="subnav" aria-label="Khu vực nhà tuyển dụng">
+  <div class="subnav-inner">
+    <a th:href="@{/employer/dashboard}" th:classappend="${active == 'dashboard'} ? 'active-nav'">Tổng quan</a>
+    <a th:href="@{/employer/jobs}" th:if="${canRecruit}" th:classappend="${active == 'jobs'} ? 'active-nav'">Quản lý tin</a>
+    <a th:href="@{/employer/jobs/new}" th:if="${canRecruit}" th:classappend="${active == 'new'} ? 'active-nav'">Đăng tin mới</a>
+    <a th:href="@{/employer/candidates}" th:if="${canViewCandidates}" th:classappend="${active == 'candidates'} ? 'active-nav'">Ứng viên</a>
+    <a th:href="@{/employer/my-interviews}" th:if="${companyRole != null and companyRole.name() == 'INTERVIEWER'}" th:classappend="${active == 'my-interviews'} ? 'active-nav'">Phỏng vấn của tôi</a>
+    <a th:href="@{/employer/analytics}" th:if="${canViewAnalytics}" th:classappend="${active == 'analytics'} ? 'active-nav'">Báo cáo</a>
+    <a th:href="@{/employer/company}" th:classappend="${active == 'company'} ? 'active-nav'">Công ty</a>
+  </div>
+</nav>
+
+<!-- Thẻ việc làm -->
+<div th:fragment="jobCard(job)" class="job-card">
+  <div class="mark" aria-hidden="true" th:text="${job.company.mark}">SC</div>
+  <div>
+    <h3><a th:href="@{/jobs/{id}(id=${job.id})}" th:text="${job.title}">Tiêu đề tin</a></h3>
+    <div class="company"><a th:href="@{/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a> · <span th:text="${job.industry}">Ngành</span></div>
+    <div class="meta">
+      <span th:if="${job.location != job.employmentType.label}" th:text="${job.location}">Địa điểm</span>
+      <span th:text="${job.employmentType.label}">Loại hình</span>
+      <span class="mono" th:text="${job.salaryText}">Lương</span>
+    </div>
+  </div>
+  <div class="side">
+    <span class="mono text-muted small" th:text="${job.postedLabel}">Mới đăng</span>
+  </div>
+</div>
+
+<!-- Thẻ bài viết -->
+<a th:fragment="storyCard(story, feature)" class="story-card" th:classappend="${feature} ? 'story-card--feature'" th:href="@{/handbook/{id}(id=${story.id})}">
+  <img th:src="@{'/assets/img/' + ${story.image}}" th:alt="${story.title}">
+  <div class="body">
+    <span class="kicker" th:text="${story.kicker}">Chuyên mục</span>
+    <h3 th:text="${story.title}">Tiêu đề bài</h3>
+    <p th:text="${story.excerpt}">Mô tả ngắn</p>
+    <div class="meta mono micro text-muted" style="margin-top:12px">
+      <span th:text="${story.dateText}">29/09/2026</span> · <span th:text="${story.minutes} + ' phút đọc'">7 phút đọc</span>
+    </div>
+  </div>
+</a>
+
+</body>
+</html>

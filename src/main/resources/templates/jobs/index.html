@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Việc làm — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Việc làm</span></div>
+    <h1>Tất cả việc làm</h1>
+    <p class="desc">Mỗi tin đều ghi rõ khoảng lương và người phụ trách tuyển dụng. Lọc theo điều kiện của bạn ở cột bên trái.</p>
+  </div>
+
+  <div class="wrap" style="padding-bottom:10px">
+    <div class="notice notice--warn" th:if="${pageFilterError != null}" th:text="${pageFilterError}">Trang không hợp lệ.</div>
+  </div>
+
+  <form class="wrap jobs-layout" th:action="@{/jobs}" method="get">
+    <aside class="filters" aria-label="Bộ lọc việc làm">
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Từ khoá</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${qFilterError != null} ? 'field--error'" style="margin:0">
+            <input class="input" type="search" name="q" maxlength="100" th:value="${q}" placeholder="Vị trí, công ty, kỹ năng…" aria-label="Từ khoá">
+            <div class="field-error" th:if="${qFilterError != null}" th:text="${qFilterError}">Từ khoá không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Ngành nghề</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${industryFilterError != null} ? 'field--error'" style="margin:0">
+            <select class="select" name="industry" aria-label="Ngành nghề">
+              <option value="">Tất cả ngành nghề</option>
+              <option th:each="ind : ${industries}" th:value="${ind}" th:text="${ind}" th:selected="${fIndustry != null and fIndustry == ind}"></option>
+            </select>
+            <div class="field-error" th:if="${industryFilterError != null}" th:text="${industryFilterError}">Ngành nghề không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Địa điểm</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${locationFilterError != null} ? 'field--error'" style="margin:0">
+          <select class="select" name="location" aria-label="Địa điểm">
+            <option value="">Toàn quốc</option>
+            <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}" th:selected="${fLocation != null and fLocation == loc}"></option>
+          </select>
+          <div class="field-error" th:if="${locationFilterError != null}" th:text="${locationFilterError}">Địa điểm không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Mức lương</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${salaryFilterError != null} ? 'field--error'" style="margin:0">
+          <select class="select" name="salary" aria-label="Mức lương">
+            <option value="any" th:selected="${fSalary == null or fSalary == 'any'}">Tất cả mức lương</option>
+            <option value="lt10" th:selected="${fSalary == 'lt10'}">Dưới 10 triệu</option>
+            <option value="10-20" th:selected="${fSalary == '10-20'}">10 – 20 triệu</option>
+            <option value="gt20" th:selected="${fSalary == 'gt20'}">Trên 20 triệu</option>
+          </select>
+          <div class="field-error" th:if="${salaryFilterError != null}" th:text="${salaryFilterError}">Mức lương không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Loại hình làm việc</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${typeFilterError != null} ? 'field--error'" style="margin:0">
+            <select class="select" name="type" aria-label="Loại hình làm việc">
+              <option value="">Tất cả loại hình</option>
+              <option th:each="t : ${employmentTypes}" th:value="${t.name()}" th:text="${t.label}" th:selected="${fType != null and fType.name() == t.name()}"></option>
+            </select>
+            <div class="field-error" th:if="${typeFilterError != null}" th:text="${typeFilterError}">Loại hình không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Cấp bậc</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${levelFilterError != null} ? 'field--error'" style="margin:0">
+            <select class="select" name="level" aria-label="Cấp bậc">
+              <option value="">Tất cả cấp bậc</option>
+              <option th:each="lv : ${jobLevels}" th:value="${lv.name()}" th:text="${lv.label}" th:selected="${fLevel != null and fLevel.name() == lv.name()}"></option>
+            </select>
+            <div class="field-error" th:if="${levelFilterError != null}" th:text="${levelFilterError}">Cấp bậc không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title" style="cursor:default">Ngày đăng</div>
+        <div class="filter-options">
+          <div class="field" th:classappend="${dateFilterError != null} ? 'field--error'" style="margin:0">
+            <select class="select" name="date" onchange="this.form.submit()" aria-label="Ngày đăng">
+              <option value="" th:selected="${fDate == null or fDate == ''}">Tất cả</option>
+              <option value="24h" th:selected="${fDate == '24h'}">24 giờ qua</option>
+              <option value="7d" th:selected="${fDate == '7d'}">7 ngày qua</option>
+              <option value="30d" th:selected="${fDate == '30d'}">30 ngày qua</option>
+            </select>
+            <div class="field-error" th:if="${dateFilterError != null}" th:text="${dateFilterError}">Bộ lọc ngày đăng không hợp lệ.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group" style="padding-bottom:6px">
+        <button class="btn btn-primary btn-sm btn-block" type="submit">Áp dụng bộ lọc</button>
+        <a class="btn btn-ghost btn-sm btn-block" th:href="@{/jobs}" style="margin-top:8px">Xoá toàn bộ bộ lọc</a>
+      </div>
+    </aside>
+
+    <div class="jobs-main">
+      <div class="jobs-toolbar">
+        <div class="jobs-count">
+          Tìm thấy <b th:text="${#numbers.formatInteger(jobPage.totalElements, 1, 'POINT')}">0</b> tin tuyển dụng
+        </div>
+        <label class="row small text-muted" style="gap:8px">Sắp xếp
+          <div class="field" th:classappend="${sortFilterError != null} ? 'field--error'" style="margin:0">
+          <select class="select" name="sort" onchange="this.form.submit()" style="width:auto;min-height:36px;padding:6px 30px 6px 10px;font-size:13px" aria-label="Sắp xếp">
+            <option value="new" th:selected="${fSort == null or fSort == 'new'}">Mới nhất</option>
+            <option value="salary" th:selected="${fSort == 'salary'}">Lương cao nhất</option>
+            <option value="relevance" th:selected="${fSort == 'relevance'}">Phù hợp nhất</option>
+          </select>
+          <div class="field-error" th:if="${sortFilterError != null}" th:text="${sortFilterError}">Cách sắp xếp không hợp lệ.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="jobs-list">
+        <th:block th:each="job : ${jobPage.content}">
+          <div th:replace="~{fragments/components :: jobCard(${job})}"></div>
+        </th:block>
+      </div>
+
+      <div class="empty" th:if="${jobPage.totalElements == 0}">
+        <div class="glyph">
+          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </div>
+        <h3>Không tìm thấy tin phù hợp</h3>
+        <p>Thử bỏ vài bộ lọc, hoặc đổi từ khoá tìm kiếm. Bạn cũng có thể để lại thông báo để nhận tin mới qua email.</p>
+        <div class="row" style="justify-content:center">
+          <a class="btn btn-primary" th:href="@{/jobs}">Xoá bộ lọc</a>
+          <a class="btn btn-ghost" th:href="@{/register}">Tạo tài khoản nhận gợi ý</a>
+        </div>
+      </div>
+
+      <nav class="pager" th:if="${jobPage.totalPages > 1}" aria-label="Phân trang">
+        <a th:if="${!jobPage.first}" th:href="@{/jobs(q=${q},industry=${fIndustry},location=${fLocation},type=${fType},level=${fLevel},salary=${fSalary},sort=${fSort},date=${fDate},page=${jobPage.number - 1})}">‹ Trước</a>
+        <span th:if="${jobPage.first}" class="disabled">‹ Trước</span>
+        <span th:each="i : ${#numbers.sequence(0, jobPage.totalPages - 1)}">
+          <a th:if="${i != jobPage.number}" th:href="@{/jobs(q=${q},industry=${fIndustry},location=${fLocation},type=${fType},level=${fLevel},salary=${fSalary},sort=${fSort},date=${fDate},page=${i})}" th:text="${i + 1}">2</a>
+          <span th:if="${i == jobPage.number}" class="current" th:text="${i + 1}">1</span>
+        </span>
+        <a th:if="${!jobPage.last}" th:href="@{/jobs(q=${q},industry=${fIndustry},location=${fLocation},type=${fType},level=${fLevel},salary=${fSalary},sort=${fSort},date=${fDate},page=${jobPage.number + 1})}">Sau ›</a>
+        <span th:if="${jobPage.last}" class="disabled">Sau ›</span>
+      </nav>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

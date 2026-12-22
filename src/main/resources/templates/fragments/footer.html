@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- FOOTER dùng chung -->
+<body>
+
+<footer th:fragment="footer" class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand brand--footer" th:href="@{/}"><span class="brand-mark" aria-hidden="true">ch</span><span class="brand-word" style="font-size:18px">Chuyện <em>Nghề</em></span></a>
+        <p class="small text-muted" style="margin-top:14px;max-width:34ch">Tạp chí việc làm &amp; tuyển dụng — viết cho người đang tìm việc và người đang tuyển người.</p>
+        <p class="footer-note" style="margin-top:14px">Nền tảng kết nối ứng viên và nhà tuyển dụng.</p>
+      </div>
+      <div th:if="${currentUser == null or !currentUser.admin}">
+        <h4>Khám phá</h4>
+        <ul>
+          <li><a th:href="@{/jobs}">Việc làm</a></li>
+          <li><a th:href="@{/companies}">Công ty</a></li>
+          <li><a th:href="@{/handbook}">Cẩm nang nghề nghiệp</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser == null}">
+        <h4>Ứng viên</h4>
+        <ul>
+          <li><a th:href="@{/jobs}">Tìm việc làm</a></li>
+          <li><a th:href="@{/register}">Đăng ký ứng viên</a></li>
+          <li><a th:href="@{/login}">Đăng nhập</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser == null}">
+        <h4>Nhà tuyển dụng</h4>
+        <ul>
+          <li><a th:href="@{/register}">Đăng ký nhà tuyển dụng</a></li>
+          <li><a th:href="@{/login}">Đăng nhập</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser != null and currentUser.candidate}">
+        <h4>Tài khoản của tôi</h4>
+        <ul>
+          <li><a th:href="@{/candidate/profile}">Hồ sơ &amp; CV</a></li>
+          <li><a th:href="@{/candidate/applications}">Đơn ứng tuyển</a></li>
+          <li><a th:href="@{/notifications}">Thông báo</a></li>
+          <li><a th:href="@{/profile}">Cài đặt tài khoản</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser != null and currentUser.employer and canRecruit}">
+        <h4>Tuyển dụng</h4>
+        <ul>
+          <li><a th:href="@{/employer/dashboard}">Tổng quan</a></li>
+          <li><a th:href="@{/employer/jobs}">Quản lý tin tuyển dụng</a></li>
+          <li><a th:href="@{/employer/candidates}">Quản lý ứng viên</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser != null and currentUser.employer and canRecruit}">
+        <h4>Tài khoản doanh nghiệp</h4>
+        <ul>
+          <li><a th:href="@{/employer/company}">Công ty của tôi</a></li>
+          <li><a th:href="@{/notifications}">Thông báo</a></li>
+          <li><a th:href="@{/profile}">Cài đặt tài khoản</a></li>
+        </ul>
+      </div>
+      <div th:if="${currentUser != null and currentUser.employer and currentUser.interviewer}">
+        <h4>Phỏng vấn</h4>
+        <ul>
+          <li><a th:href="@{/employer/my-interviews}">Phỏng vấn của tôi</a></li>
+          <li><a th:href="@{/employer/candidates}">Ứng viên được phân công</a></li>
+          <li><a th:href="@{/notifications}">Thông báo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-note">© 2026 Chuyện Nghề · TP. Hồ Chí Minh</span>
+      <span class="footer-note"><a th:href="@{/terms}">Điều khoản dịch vụ</a> · <a th:href="@{/privacy}">Chính sách quyền riêng tư</a> · Liên hệ</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: ChuyenNghe
+
+  # Nạp file bí mật đặt ở thư mục gốc project (cạnh pom.xml), KHÔNG nằm trong src/ và KHÔNG commit.
+  # Hỗ trợ cả .env của dự án cũ và application-local.properties của dự án hiện tại.
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:./application-local.properties
+
+  # MẶC ĐỊNH: H2 file để clone về chạy được ngay.
+  # Muốn dùng SQL Server: chạy với profile "mssql" (xem application-mssql.yml).
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/chuyennghe;AUTO_SERVER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      # update: tự tạo bảng ở lần chạy đầu tiên. Production nên đặt JPA_DDL_AUTO=validate + quản lý schema qua sql/migrations/.
+      ddl-auto: ${JPA_DDL_AUTO:update}
+
+    show-sql: false
+    open-in-view: false
+
+    properties:
+      hibernate:
+        format_sql: true
+        # Nạp theo lô các quan hệ lazy còn sót, tránh LazyInitializationException và N+1.
+        default_batch_fetch_size: 50
+        use_nationalized_character_data: true
+
+  thymeleaf:
+    cache: false
+
+  # Gmail SMTP: dùng MAIL_USERNAME + MAIL_PASSWORD (Google App Password).
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: info
+    vn.chuyennghe: debug
+    org.hibernate.SQL: info
+app:
+  environment: ${APP_ENVIRONMENT:development}
+  time-zone: ${APP_TIME_ZONE:Asia/Ho_Chi_Minh}
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  storage:
+    cv-dir: ${APP_CV_DIR:uploads/cv}
+    avatar-dir: ${APP_AVATAR_DIR:uploads/avatars}
+  mail:
+    # Gmail dùng để gửi link xác minh tài khoản. Có thể là alias hợp lệ của tài khoản SMTP.
+    verification:
+      from: ${VERIFY_MAIL_FROM:${MAIL_FROM:${MAIL_USERNAME:}}}
+    # Gmail hiển thị ở phần From cho email notification tuyển dụng.
+    # Mặc định dùng chính tài khoản SMTP; nếu công ty có alias/địa chỉ được Gmail cho phép gửi thay, đặt COMPANY_MAIL_FROM.
+    notification:
+      from: ${COMPANY_MAIL_FROM:${MAIL_FROM:${MAIL_USERNAME:}}}
+    password-reset:
+      from: ${PASSWORD_RESET_MAIL_FROM:${MAIL_FROM:${MAIL_USERNAME:}}}
+
+chuyennghe:
+  seed:
+    enabled: ${CHUYENNGHE_SEED:${APP_SEED_DEMO_DATA:true}}
+    recruitment-test: ${CHUYENNGHE_SEED_RECRUITMENT_TEST:false}
+    # Muốn reset: đổi ":false}" thành ":true}" ở dòng dưới, chạy app 1 lần để đưa Minh Anh/Nam/Mai về bước Phỏng vấn, rồi trả về ":false}".
+    reset-offer-test: ${CHUYENNGHE_SEED_RESET_OFFER_TEST:false}

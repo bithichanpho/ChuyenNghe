@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Trang quản trị — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:10px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Quản trị</span></div>
+    <h1 style="margin-top:10px">Trang quản trị</h1>
+    <p class="desc">Kiểm duyệt tin tuyển dụng, quản lý tài khoản và theo dõi hoạt động của sàn.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Khu vực quản trị">
+      <a th:href="@{/admin(tab='overview')}" th:classappend="${tab == 'overview'} ? 'tab-active'" style="text-decoration:none">Tổng quan</a>
+      <a th:href="@{/admin(tab='accounts')}" th:classappend="${tab == 'accounts'} ? 'tab-active'" style="text-decoration:none">Quản lý tài khoản</a>
+      <a th:href="@{/admin(tab='moderation')}" th:classappend="${tab == 'moderation'} ? 'tab-active'" style="text-decoration:none">Duyệt tin
+        <span class="chip chip--yellow" style="margin-left:6px" th:text="${pendingJobCount} + ' tin chờ'">0 tin</span></a>
+      <a th:href="@{/admin(tab='audit')}" th:classappend="${tab == 'audit'} ? 'tab-active'" style="text-decoration:none">Audit</a>
+    </div>
+
+    <section class="tab-panel" th:if="${tab == 'overview'}">
+      <div class="stat-grid" style="margin-top:26px">
+        <div class="card stat-card"><div class="label">Tổng tài khoản</div><div class="value" th:text="${totalUsers}">0</div><div class="delta"><b th:text="${pendingUsers}">0</b> chờ xác minh</div></div>
+        <div class="card stat-card"><div class="label">Tài khoản bị khoá</div><div class="value" th:text="${lockedUsers}">0</div><div class="delta">Kiểm tra định kỳ</div></div>
+        <div class="card stat-card"><div class="label">Tin đang hiển thị</div><div class="value" th:text="${activeJobCount}">0</div><div class="delta">Công khai trên sàn</div></div>
+        <div class="card stat-card"><div class="label">Tin chờ duyệt</div><div class="value" th:text="${pendingJobCount}">0</div><div class="delta">Chờ quản trị viên xử lý</div></div>
+      </div>
+      <div class="dash-grid">
+        <section class="panel">
+          <div class="panel-head"><h3>Việc cần làm ngay</h3></div>
+          <div class="panel-body panel-body--flush">
+            <ul class="app-mini">
+              <li><div><div class="m-title">Duyệt tin đang chờ</div><div class="m-sub">Nhà tuyển dụng đang chờ phản hồi</div></div>
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='moderation')}">Đi tới</a></li>
+              <li><div><div class="m-title">Xác minh tài khoản doanh nghiệp mới</div><div class="m-sub" th:text="${pendingUsers} + ' tài khoản chờ xác minh'">0 tài khoản</div></div>
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='accounts', status='PENDING_VERIFICATION')}">Đi tới</a></li>
+            </ul>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h3>Nguyên tắc duyệt tin</h3></div>
+          <div class="panel-body stack">
+            <div class="notice"><span>Tin mới phải được quản trị viên duyệt trước khi hiển thị công khai.</span></div>
+            <div class="notice"><span>Chỉnh sửa các trường nội dung hoặc lương quan trọng của tin đang ACTIVE sẽ đưa tin về hàng chờ duyệt lại.</span></div>
+            <div class="notice"><span>Tài khoản nhà tuyển dụng phải được xác minh và gắn với công ty đã xác minh trước khi đăng tin.</span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="tab-panel" th:if="${tab == 'accounts'}">
+      <div class="table-card" style="margin-top:26px">
+        <form class="t-toolbar" th:action="@{/admin}" method="get">
+          <input type="hidden" name="tab" value="accounts">
+          <div class="t-search field" th:classappend="${qFilterError != null} ? 'field--error'" style="margin:0">
+            <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input class="input" type="search" name="q" th:value="${q}" maxlength="100" placeholder="Tìm theo tên hoặc email…" aria-label="Tìm tài khoản">
+            <div class="field-error" th:if="${qFilterError != null}" th:text="${qFilterError}">Từ khoá không hợp lệ.</div>
+          </div>
+          <div class="row">
+            <div class="field" th:classappend="${roleFilterError != null} ? 'field--error'" style="margin:0">
+              <select class="select" name="role" style="width:auto;min-height:36px;padding:8px 30px 8px 12px;font-size:13px" aria-label="Lọc theo vai trò">
+                <option value="">Tất cả vai trò</option>
+                <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label}" th:selected="${fRole != null and fRole == r}"></option>
+              </select>
+              <div class="field-error" th:if="${roleFilterError != null}" th:text="${roleFilterError}">Vai trò không hợp lệ.</div>
+            </div>
+            <div class="field" th:classappend="${statusFilterError != null} ? 'field--error'" style="margin:0">
+              <select class="select" name="status" style="width:auto;min-height:36px;padding:8px 30px 8px 12px;font-size:13px" aria-label="Lọc theo trạng thái">
+                <option value="">Tất cả trạng thái</option>
+                <option th:each="st : ${userStatuses}" th:value="${st.name()}" th:text="${st.label}" th:selected="${fStatus != null and fStatus == st}"></option>
+              </select>
+              <div class="field-error" th:if="${statusFilterError != null}" th:text="${statusFilterError}">Trạng thái không hợp lệ.</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="submit">Lọc</button>
+          </div>
+        </form>
+        <div class="table-scroll">
+          <table class="table" aria-label="Danh sách tài khoản">
+            <thead>
+              <tr>
+                <th scope="col">Tài khoản</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Tham gia</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" style="text-align:right">Hành động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="u : ${accounts.content}">
+                <td>
+                  <div class="row" style="gap:10px">
+                    <span class="avatar" th:text="${u.initials}">U</span>
+                    <div>
+                      <div class="t-title"><a th:href="@{/admin/accounts/{id}(id=${u.id})}" th:text="${u.fullName}">Tên</a></div>
+                      <div class="t-sub" th:text="${u.email}">email</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span th:text="${u.roleLabel}">Vai trò</span>
+                  <div class="t-sub" th:if="${u.company != null}">
+                    <a th:href="@{/admin/companies/{id}(id=${u.company.id})}" th:text="${u.company.name}">Công ty</a>
+                    <span class="badge" th:classappend="${u.company.verified} ? 'badge--ok' : 'badge--warn'" style="margin-left:6px"><span class="dot"></span><span th:text="${u.company.verified} ? 'Đã xác minh' : 'Chưa xác minh'"></span></span>
+                  </div>
+                </td>
+                <td class="num" th:text="${u.joinedText}">—</td>
+                <td><span class="badge" th:classappend="${u.status.cssClass}"><span class="dot"></span><span th:text="${u.status.label}">Trạng thái</span></span></td>
+                <td>
+                  <div class="t-actions">
+                    <a class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${u.id})}">Xem chi tiết</a>
+                    <form th:if="${u.role.name() != 'ADMIN' and u.status.name() == 'LOCKED'}" th:action="@{/admin/accounts/{id}/unlock(id=${u.id})}" method="post" style="display:inline">
+                      <button class="btn btn-ghost btn-sm" type="submit">Mở khoá</button>
+                    </form>
+                    <th:block th:if="${u.role.name() != 'ADMIN' and u.status.name() == 'PENDING_VERIFICATION'}">
+                      <form th:action="@{/admin/accounts/{id}/verify(id=${u.id})}" method="post" style="display:inline">
+                        <button class="btn btn-ghost btn-sm" type="submit">Xác minh</button>
+                      </form>
+                      <form th:action="@{/admin/accounts/{id}/lock(id=${u.id})}" method="post" style="display:inline" onsubmit="return confirm('Tạm khoá tài khoản này?');">
+                        <button class="btn btn-danger-ghost btn-sm" type="submit">Tạm khoá</button>
+                      </form>
+                    </th:block>
+                    <form th:if="${u.role.name() != 'ADMIN' and u.status.name() == 'ACTIVE'}" th:action="@{/admin/accounts/{id}/lock(id=${u.id})}" method="post" style="display:inline" onsubmit="return confirm('Tạm khoá tài khoản này?');">
+                      <button class="btn btn-danger-ghost btn-sm" type="submit">Tạm khoá</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${accounts.totalElements == 0}">
+                <td colspan="5"><div class="empty empty--inline"><h3>Không có tài khoản khớp bộ lọc</h3><p>Thử xoá từ khoá hoặc đổi bộ lọc trạng thái.</p></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="candidate-pagination" th:if="${accounts.totalPages > 1}" aria-label="Phân trang tài khoản" style="margin:14px 18px 18px">
+          <a class="btn btn-ghost btn-sm" th:if="${accounts.hasPrevious()}" th:href="@{/admin(tab='accounts',q=${q},role=${fRole},status=${fStatus},accountPage=${accounts.number-1},size=${accounts.size})}">← Trước</a>
+          <span class="small text-muted">Trang <b th:text="${accounts.number + 1}">1</b> / <b th:text="${accounts.totalPages}">1</b> · <span th:text="${accounts.totalElements}">0</span> tài khoản</span>
+          <a class="btn btn-ghost btn-sm" th:if="${accounts.hasNext()}" th:href="@{/admin(tab='accounts',q=${q},role=${fRole},status=${fStatus},accountPage=${accounts.number+1},size=${accounts.size})}">Sau →</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="tab-panel" th:if="${tab == 'moderation'}">
+      <div style="margin-top:26px" th:if="${queue.totalElements > 0}">
+        <div class="mod-card" th:each="job : ${queue.content}">
+          <div class="mod-head">
+            <div>
+              <h3><a th:href="@{/admin/jobs/{id}(id=${job.id})}" th:text="${job.title}">Tiêu đề tin</a></h3>
+              <div class="mod-meta"><a th:href="@{/admin/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a> · gửi <span th:text="${job.postedLabel}">—</span></div>
+            </div>
+            <div class="row">
+              <span class="chip" th:text="${job.salaryText}">Lương</span>
+              <span class="chip" th:text="${job.location}">Địa điểm</span>
+            </div>
+          </div>
+          <div class="mod-body">
+            <div th:if="${!#lists.isEmpty(job.descriptionLines)}">• <span th:text="${job.descriptionLines[0]}">…</span></div>
+            <div style="margin-top:6px">Hạn nộp: <span class="mono" th:text="${job.deadlineText}">—</span> · Loại hình: <span th:text="${job.employmentType.label}">—</span></div>
+          </div>
+          <div class="mod-actions">
+            <a class="btn btn-ghost btn-sm" th:href="@{/admin/jobs/{id}(id=${job.id})}">Xem chi tiết</a>
+            <form th:action="@{/admin/jobs/{id}/reject(id=${job.id})}" method="post" class="row" style="gap:8px;align-items:flex-start">
+              <input type="hidden" name="version" th:value="${job.version}">
+              <div class="field" th:classappend="${rejectReasonErrorId == job.id} ? ' field--error'" style="margin:0">
+                <input class="input" type="text" name="reason" required maxlength="1000" data-required-message="Vui lòng nhập lý do yêu cầu chỉnh sửa." placeholder="Lý do cần chỉnh sửa…" th:value="${rejectReasonErrorId == job.id ? rejectReasonValue : ''}" style="width:240px;min-height:34px;padding:7px 12px;font-size:13px" aria-label="Lý do từ chối">
+                <div class="field-error" th:if="${rejectReasonErrorId == job.id}" th:text="${rejectReasonError}">Lỗi lý do</div>
+              </div>
+              <button class="btn btn-danger-ghost btn-sm" type="submit">Yêu cầu chỉnh sửa</button>
+            </form>
+            <form th:action="@{/admin/jobs/{id}/approve(id=${job.id})}" method="post">
+              <input type="hidden" name="version" th:value="${job.version}">
+              <button class="btn btn-primary btn-sm" type="submit">Duyệt đăng tin</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <nav class="candidate-pagination" th:if="${queue.totalPages > 1}" aria-label="Phân trang tin chờ duyệt" style="margin-top:14px">
+        <a class="btn btn-ghost btn-sm" th:if="${queue.hasPrevious()}" th:href="@{/admin(tab='moderation',jobPage=${queue.number-1},activeJobPage=${activeJobs.number},size=${queue.size})}">← Trước</a>
+        <span class="small text-muted">Hàng chờ: trang <b th:text="${queue.number + 1}">1</b> / <b th:text="${queue.totalPages}">1</b> · <span th:text="${queue.totalElements}">0</span> tin</span>
+        <a class="btn btn-ghost btn-sm" th:if="${queue.hasNext()}" th:href="@{/admin(tab='moderation',jobPage=${queue.number+1},activeJobPage=${activeJobs.number},size=${queue.size})}">Sau →</a>
+      </nav>
+      <div class="panel" style="margin-top:28px" th:if="${activeJobs.totalElements > 0}">
+        <div class="panel-head"><h3>Tin đang hiển thị — quản trị viên có thể gỡ khi phát hiện vi phạm</h3></div>
+        <div class="panel-body" style="display:grid;gap:10px">
+          <div class="row row--between" th:each="job : ${activeJobs.content}" style="padding:10px 0;border-bottom:1px solid var(--hairline)">
+              <div class="admin-job-link">
+                <div style="font-weight:600"><a th:href="@{/admin/jobs/{id}(id=${job.id})}" th:text="${job.title}">Tiêu đề</a></div>
+			    <div class="small text-muted">
+                  <a th:href="@{/admin/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a>
+			      ·
+			      <span th:text="${job.deadlineText}">Hạn</span>
+			    </div>
+              </div>
+			  <form th:action="@{/admin/jobs/{id}/force-close(id=${job.id})}" method="post" class="row" style="gap:8px;align-items:flex-start">
+                  <input type="hidden" name="version" th:value="${job.version}">
+	              <div class="field" th:classappend="${forceCloseErrorId == job.id} ? ' field--error'" style="margin:0">
+	                <input class="input" type="text" name="reason" required maxlength="1000" data-required-message="Vui lòng nhập lý do gỡ tin." placeholder="Lý do gỡ tin *" th:value="${forceCloseErrorId == job.id ? forceCloseReasonValue : ''}" style="width:220px;min-height:34px;padding:7px 12px;font-size:13px" aria-label="Lý do gỡ tin">
+	                <div class="field-error" th:if="${forceCloseErrorId == job.id}" th:text="${forceCloseReasonError}">Lỗi lý do</div>
+	              </div>
+	              <button class="btn btn-danger-ghost btn-sm" type="submit">Gỡ tin</button>
+            </form>
+          </div>
+        </div>
+        <nav class="candidate-pagination" th:if="${activeJobs.totalPages > 1}" aria-label="Phân trang tin đang hiển thị" style="margin-top:14px">
+          <a class="btn btn-ghost btn-sm" th:if="${activeJobs.hasPrevious()}" th:href="@{/admin(tab='moderation',jobPage=${queue.number},activeJobPage=${activeJobs.number-1},size=${activeJobs.size})}">← Trước</a>
+          <span class="small text-muted">Tin đang hiển thị: trang <b th:text="${activeJobs.number + 1}">1</b> / <b th:text="${activeJobs.totalPages}">1</b> · <span th:text="${activeJobs.totalElements}">0</span> tin</span>
+          <a class="btn btn-ghost btn-sm" th:if="${activeJobs.hasNext()}" th:href="@{/admin(tab='moderation',jobPage=${queue.number},activeJobPage=${activeJobs.number+1},size=${activeJobs.size})}">Sau →</a>
+        </nav>
+      </div>
+      <div class="empty" th:if="${queue.totalElements == 0}">
+        <div class="glyph">
+          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 7"/></svg>
+        </div>
+        <h3>Hàng chờ đã trống</h3>
+        <p>Mọi tin gửi lên đều đã được xử lý. Hàng chờ sẽ tự cập nhật khi có tin mới.</p>
+      </div>
+    </section>
+    <section class="tab-panel" th:if="${tab == 'audit'}">
+      <div class="table-card" style="margin-top:26px">
+        <div class="table-scroll">
+          <table class="table" aria-label="Nhật ký audit">
+            <thead><tr><th>Thời gian</th><th>Actor</th><th>Action</th><th>Đối tượng</th><th>Thay đổi</th><th>Lý do</th></tr></thead>
+            <tbody>
+              <tr th:each="row : ${auditRows}">
+                <td class="num" th:text="${row.log.createdAt}">—</td>
+                <td><div class="t-title"><a th:if="${row.actorHref != null}" th:href="${row.actorHref}" th:text="${row.log.actorDisplay}">Actor</a><span th:unless="${row.actorHref != null}" th:text="${row.log.actorDisplay}">Hệ thống</span></div></td>
+                <td><span class="chip" th:text="${row.log.action}">ACTION</span></td>
+                <td><a th:if="${row.entityHref != null}" th:href="${row.entityHref}" th:text="${row.log.entityType + ' #' + row.log.entityId}">JOB #1</a><span th:unless="${row.entityHref != null}" th:text="${row.log.entityType + ' #' + row.log.entityId}">JOB #1</span></td>
+                <td><span th:text="${row.log.oldValue != null ? row.log.oldValue : '—'}">—</span> → <span th:text="${row.log.newValue != null ? row.log.newValue : '—'}">—</span></td>
+                <td class="small text-muted" th:text="${row.log.reason != null ? row.log.reason : '—'}">—</td>
+              </tr>
+              <tr th:if="${auditLogs.totalElements == 0}"><td colspan="6"><div class="empty empty--inline"><h3>Chưa có audit log</h3><p>Các hành động quan trọng sẽ được ghi lại tại đây.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <nav class="candidate-pagination" th:if="${auditLogs.totalPages > 1}" aria-label="Phân trang audit log" style="margin:14px 18px 18px">
+          <a class="btn btn-ghost btn-sm" th:if="${auditLogs.hasPrevious()}" th:href="@{/admin(tab='audit',auditPage=${auditLogs.number-1},size=${auditLogs.size})}">← Trước</a>
+          <span class="small text-muted">Trang <b th:text="${auditLogs.number + 1}">1</b> / <b th:text="${auditLogs.totalPages}">1</b> · <span th:text="${auditLogs.totalElements}">0</span> log</span>
+          <a class="btn btn-ghost btn-sm" th:if="${auditLogs.hasNext()}" th:href="@{/admin(tab='audit',auditPage=${auditLogs.number+1},size=${auditLogs.size})}">Sau →</a>
+        </nav>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

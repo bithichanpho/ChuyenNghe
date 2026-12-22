@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Tổng quan ứng viên — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavCandidate('dashboard')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Khu vực ứng viên</span></div>
+        <h1 style="margin-top:10px">Xin chào, <span th:text="${currentUser.fullName}">bạn</span></h1>
+        <p class="desc">Hồ sơ của bạn đã hoàn thiện <b th:text="${profile.completionPercent} + '%'">72%</b>. Hồ sơ càng đầy đủ, gợi ý việc làm càng sát.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-ghost" th:href="@{/candidate/profile}">Cập nhật CV</a>
+        <a class="btn btn-primary" th:href="@{/jobs}">Tìm việc mới</a>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card"><div class="label">Đơn đã nộp</div><div class="value" th:text="${totalApplications}">0</div></div>
+      <div class="card stat-card"><div class="label">Đang phỏng vấn</div><div class="value" th:text="${interviewCount}">0</div></div>
+      <div class="card stat-card"><div class="label">Đề nghị làm việc</div><div class="value" th:text="${offerCount}">0</div></div>
+      <div class="card stat-card"><div class="label">Việc làm đã lưu</div><div class="value" th:text="${savedCount}">0</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head"><h3>Đơn ứng tuyển gần đây</h3><a class="btn-link small" th:href="@{/candidate/applications}">Xem tất cả</a></div>
+          <div class="panel-body panel-body--flush">
+            <ul class="app-mini">
+              <li th:each="a : ${recentApplications}">
+                <div>
+                  <div class="m-title"><a th:if="${a.jobPubliclyAvailable}" th:href="@{/jobs/{id}(id=${a.job.id})}" th:text="${a.historicalJobTitle}">Vị trí</a><span th:unless="${a.jobPubliclyAvailable}" th:text="${a.historicalJobTitle}">Vị trí</span></div>
+                  <div class="m-sub"><span th:text="${a.historicalCompanyName}">Công ty</span> · nộp ngày <span th:text="${a.appliedText}">—</span><span th:unless="${a.jobPubliclyAvailable}" th:text="${' · ' + a.jobAvailabilityLabel}"></span></div>
+                </div>
+                <span class="badge" th:classappend="${a.statusCss}"><span class="dot"></span><span th:text="${a.statusLabel}">Trạng thái</span></span>
+              </li>
+            </ul>
+            <div class="empty empty--inline" th:if="${#lists.isEmpty(recentApplications)}">
+              <h3>Chưa có đơn ứng tuyển nào</h3>
+              <p>Các đơn bạn nộp sẽ xuất hiện ở đây kèm trạng thái xử lý.</p>
+              <a class="btn btn-primary" th:href="@{/jobs}">Tìm việc ngay</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>Gợi ý việc làm cho bạn</h3><a class="btn-link small" th:href="@{/jobs}">Xem thêm</a></div>
+          <div class="panel-body" style="display:flex;flex-direction:column;gap:12px">
+            <th:block th:each="job : ${suggestions}">
+              <div th:replace="~{fragments/components :: jobCard(${job})}"></div>
+            </th:block>
+            <p class="text-muted small" th:if="${#lists.isEmpty(suggestions)}">Chưa có gợi ý — hãy quay lại sau khi bạn cập nhật CV.</p>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head"><h3>Hoàn thiện hồ sơ</h3></div>
+          <div class="panel-body">
+            <div class="row row--between small" style="margin-bottom:10px;width:100%">
+              <span>Mức độ hoàn thiện</span><b class="mono" th:text="${profile.completionPercent} + '%'">72%</b>
+            </div>
+            <div class="progress"><span th:style="'width:' + ${profile.completionPercent} + '%'"></span></div>
+            <ul class="app-mini" style="border-top:1px solid var(--hairline);margin-top:16px">
+              <li><span class="small">Chức danh ứng tuyển</span>
+                <span class="chip chip--green" th:if="${profile.title != null and !profile.title.isBlank()}">Đã xong</span>
+                <span class="chip chip--yellow" th:unless="${profile.title != null and !profile.title.isBlank()}">Nên thêm</span></li>
+              <li><span class="small">Số điện thoại liên hệ</span>
+                <span class="chip chip--green" th:if="${profile.phone != null and !profile.phone.isBlank()}">Đã xong</span>
+                <span class="chip chip--yellow" th:unless="${profile.phone != null and !profile.phone.isBlank()}">Nên thêm</span></li>
+              <li><span class="small">Kinh nghiệm làm việc</span>
+                <span class="chip chip--green" th:if="${profile.experience != null and !profile.experience.isBlank()}">Đã xong</span>
+                <span class="chip chip--yellow" th:unless="${profile.experience != null and !profile.experience.isBlank()}">Nên thêm</span></li>
+              <li><span class="small">Kỹ năng</span>
+                <span class="chip chip--green" th:if="${profile.skills != null and !profile.skills.isBlank()}">Đã xong</span>
+                <span class="chip chip--yellow" th:unless="${profile.skills != null and !profile.skills.isBlank()}">Nên thêm</span></li>
+            </ul>
+            <a class="btn btn-ghost btn-block" th:href="@{/candidate/profile}" style="margin-top:14px">Chỉnh sửa hồ sơ</a>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head"><h3>Việc làm đã lưu</h3></div>
+          <div class="panel-body panel-body--flush">
+            <ul class="app-mini">
+              <li th:each="s : ${savedJobs}">
+                <div>
+                  <div class="m-title"><a th:if="${s.jobPubliclyAvailable}" th:href="@{/jobs/{id}(id=${s.job.id})}" th:text="${s.job.title}">Tin</a><span th:unless="${s.jobPubliclyAvailable}" th:text="${s.job.title}">Tin</span></div>
+                  <div class="m-sub" th:text="${s.job.company.name}">Công ty</div>
+                </div>
+                <span class="mono micro text-muted" th:text="${s.jobPubliclyAvailable ? s.job.salaryText : s.jobAvailabilityLabel}">Lương</span>
+                <form th:action="@{/candidate/save/{id}(id=${s.job.id})}" method="post">
+                  <input type="hidden" name="back" value="/candidate/dashboard">
+                  <button class="btn btn-ghost btn-sm" type="submit">Bỏ lưu</button>
+                </form>
+              </li>
+            </ul>
+            <div class="panel-body" th:if="${#lists.isEmpty(savedJobs)}">
+              <p class="small text-muted" style="margin:0">Bạn chưa lưu tin nào. Bấm "Lưu tin này" ở trang chi tiết để xem lại sau.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>Mẹo tuần này</h3></div>
+          <div class="panel-body">
+            <div class="notice notice--info">
+              <span>Đơn ứng tuyển kèm thư giới thiệu ngắn thường nhận phản hồi nhanh hơn. Đừng quên cập nhật CV trước khi nộp nhé.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

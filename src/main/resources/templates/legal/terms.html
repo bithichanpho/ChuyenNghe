@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Điều khoản dịch vụ — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<main>
+  <article class="wrap page-head" style="max-width:860px;padding-bottom:48px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Điều khoản dịch vụ</span></div>
+    <h1>Điều khoản dịch vụ</h1>
+    <p class="desc">Điều khoản này quy định việc sử dụng Chuyện Nghề cho hoạt động tìm việc, ứng tuyển và quản lý tuyển dụng. Vui lòng đọc kỹ trước khi tạo tài khoản hoặc sử dụng các chức năng của nền tảng.</p>
+
+    <div class="panel" style="margin:22px 0">
+      <div class="panel-body">
+        <p><b>Phiên bản:</b> <span th:text="${legalVersion}">2026-10-04.1</span> · <b>Có hiệu lực từ:</b> 01/10/2026.</p>
+        <p class="small text-muted" style="margin-top:8px">Điều khoản áp dụng cho ứng viên, nhà tuyển dụng, thành viên công ty, người phỏng vấn và quản trị viên khi sử dụng Chuyện Nghề.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Giới thiệu và phạm vi áp dụng</h2>
+      <p>Chuyện Nghề là nền tảng hỗ trợ kết nối ứng viên với nhà tuyển dụng, cho phép quản lý hồ sơ nghề nghiệp, tin tuyển dụng, đơn ứng tuyển, phỏng vấn, đánh giá và đề nghị tuyển dụng. Điều khoản này áp dụng cho mọi truy cập và thao tác trên website, kể cả khi người dùng chỉ xem nội dung công khai.</p>
+      <p>Chuyện Nghề cung cấp công cụ hỗ trợ quy trình tuyển dụng, không phải là bên sử dụng lao động, người lao động hoặc đại diện mặc nhiên của bất kỳ công ty hay ứng viên nào.</p>
+    </section>
+
+    <section>
+      <h2>2. Chấp nhận điều khoản</h2>
+      <p>Khi đăng ký, người dùng phải chủ động xác nhận đã đọc và đồng ý với Điều khoản dịch vụ cùng Chính sách quyền riêng tư. Việc tiếp tục sử dụng nền tảng sau khi điều khoản được công bố cũng phải tuân theo phiên bản đang có hiệu lực.</p>
+      <p>Nếu không đồng ý, người dùng không nên tạo tài khoản hoặc tiếp tục sử dụng các chức năng cần đăng nhập.</p>
+    </section>
+
+    <section>
+      <h2>3. Đăng ký, quản lý và bảo mật tài khoản</h2>
+      <p>Người dùng phải cung cấp họ tên, email và thông tin vai trò chính xác; hoàn tất xác minh email theo quy trình của hệ thống; đồng thời cập nhật thông tin khi có thay đổi. Không được tạo tài khoản để mạo danh cá nhân, công ty hoặc sử dụng thông tin của người khác khi chưa được phép.</p>
+      <p>Người dùng chịu trách nhiệm bảo vệ mật khẩu, thiết bị và phiên đăng nhập của mình. Khi nghi ngờ tài khoản bị truy cập trái phép, người dùng cần đổi mật khẩu và thông báo cho quản trị viên qua kênh hỗ trợ được công bố. Mọi thao tác hợp lệ phát sinh từ tài khoản có thể được xem là thao tác của chủ tài khoản cho đến khi hệ thống nhận được thông báo và có biện pháp xử lý phù hợp.</p>
+    </section>
+
+    <section>
+      <h2>4. Quyền và nghĩa vụ của ứng viên</h2>
+      <p>Ứng viên có thể quản lý hồ sơ, kỹ năng, học vấn, kinh nghiệm, CV; tìm và lưu việc làm; nộp đơn; theo dõi trạng thái Application; phản hồi lịch phỏng vấn và xem Offer trong phạm vi chức năng hiện có.</p>
+      <p>Ứng viên phải bảo đảm nội dung hồ sơ và CV trung thực, có quyền sử dụng các tài liệu đã tải lên, không gửi nội dung độc hại và không lợi dụng quy trình ứng tuyển để quấy rối, thu thập trái phép thông tin hoặc gây gián đoạn hoạt động tuyển dụng.</p>
+    </section>
+
+    <section>
+      <h2>5. Quyền và nghĩa vụ của nhà tuyển dụng</h2>
+      <p>Nhà tuyển dụng chỉ được sử dụng dữ liệu ứng viên cho mục đích tuyển dụng hợp pháp của công ty mình. Chủ công ty và Recruiter có thể quản lý tin, Application, phỏng vấn, đánh giá và Offer theo quyền được cấp. Interviewer chỉ được tiếp cận các cuộc phỏng vấn và ứng viên được phân công theo quy tắc hiện hành.</p>
+      <p>Nhà tuyển dụng phải cung cấp thông tin công ty và nhu cầu tuyển dụng chính xác; bảo mật dữ liệu ứng viên; không chia sẻ hồ sơ ra ngoài phạm vi cần thiết; không sử dụng dữ liệu để quảng cáo, chào bán dịch vụ hoặc cho mục đích không liên quan đến vị trí tuyển dụng.</p>
+    </section>
+
+    <section>
+      <h2>6. Vai trò của quản trị viên và nền tảng</h2>
+      <p>Quản trị viên có thể xác minh hoặc quản lý tài khoản, công ty, kiểm duyệt tin tuyển dụng, xem chi tiết cần thiết cho vận hành và an toàn hệ thống, xử lý vi phạm và tra cứu audit log trong phạm vi quyền quản trị.</p>
+      <p>Nền tảng có quyền thực hiện biện pháp kỹ thuật hoặc nghiệp vụ hợp lý để duy trì tính toàn vẹn của dữ liệu, chống lạm dụng và bảo đảm các quy tắc truy cập. Việc quản trị không đồng nghĩa Chuyện Nghề xác nhận tuyệt đối tính chính xác của mọi nội dung do người dùng cung cấp.</p>
+    </section>
+
+    <section>
+      <h2>7. Đăng và quản lý tin tuyển dụng</h2>
+      <p>Tin tuyển dụng phải thuộc công ty mà người đăng có quyền quản lý và tuân theo quy trình duyệt, hiển thị, đóng hoặc hết hạn của hệ thống. Việc một tin được tạo không đồng nghĩa tin đó chắc chắn được duyệt hoặc tiếp tục hiển thị.</p>
+      <p>Người đăng chịu trách nhiệm về chức danh, mô tả công việc, yêu cầu, địa điểm, loại hình làm việc, cấp bậc, số lượng, mức lương và hạn nhận hồ sơ. Thông tin phải rõ ràng, nhất quán, không gây hiểu nhầm và không che giấu điều kiện quan trọng của vị trí.</p>
+    </section>
+
+    <section>
+      <h2>8. Quy định về nội dung tuyển dụng</h2>
+      <p>Không được đăng nội dung trái pháp luật, phân biệt đối xử, xúc phạm, lừa đảo, yêu cầu ứng viên thực hiện giao dịch đáng ngờ, thu thập dữ liệu vượt quá nhu cầu tuyển dụng hoặc dẫn tới sản phẩm, dịch vụ không liên quan. Không chèn mã độc, liên kết nguy hiểm, thông tin liên hệ giả hoặc nội dung xâm phạm quyền của bên thứ ba.</p>
+      <p>Nền tảng có thể từ chối, yêu cầu chỉnh sửa hoặc gỡ tin khi phát hiện nội dung không phù hợp với các quy định này.</p>
+    </section>
+
+    <section>
+      <h2>9. Quy trình ứng tuyển</h2>
+      <p>Mỗi Application gắn với ứng viên và tin tuyển dụng cụ thể. Thông tin hồ sơ tại thời điểm nộp có thể được lưu thành snapshot để duy trì lịch sử tuyển dụng. Ứng viên chịu trách nhiệm kiểm tra vị trí trước khi gửi; nhà tuyển dụng chỉ được xử lý đơn thuộc công ty và phạm vi quyền của mình.</p>
+      <p>Trạng thái Application phản ánh tiến trình được ghi nhận trong hệ thống, không phải cam kết chắc chắn về kết quả tuyển dụng.</p>
+    </section>
+
+    <section>
+      <h2>10. Phỏng vấn và đánh giá ứng viên</h2>
+      <p>Lịch phỏng vấn, người phỏng vấn, hình thức, địa điểm hoặc đường dẫn họp do bên tuyển dụng thiết lập theo quyền. Các bên cần tham dự đúng giờ, sử dụng đường dẫn họp đúng mục đích và cập nhật yêu cầu đổi lịch qua chức năng được cung cấp.</p>
+      <p>Scorecard và nhận xét đánh giá là dữ liệu nội bộ phục vụ quyết định tuyển dụng. Người có quyền đánh giá phải ghi nhận trung thực, liên quan đến tiêu chí nghề nghiệp và không đưa nội dung xúc phạm hoặc phân biệt đối xử vào hệ thống.</p>
+    </section>
+
+    <section>
+      <h2>11. Offer và đề nghị tuyển dụng</h2>
+      <p>Offer trên Chuyện Nghề ghi nhận đề nghị của nhà tuyển dụng cho một Application cụ thể, gồm các thông tin do bên tuyển dụng nhập và trạng thái phản hồi của ứng viên. Người dùng cần kiểm tra kỹ nội dung trước khi gửi hoặc phản hồi.</p>
+      <p>Offer trong hệ thống hỗ trợ trao đổi tuyển dụng; các quyền và nghĩa vụ lao động chính thức chỉ phát sinh theo thỏa thuận, hợp đồng và quy định pháp luật áp dụng giữa ứng viên với nhà tuyển dụng.</p>
+    </section>
+
+    <section>
+      <h2>12. Nội dung và hành vi bị cấm</h2>
+      <p>Người dùng không được spam, tự động thu thập dữ liệu trái phép, dò quét hoặc can thiệp hệ thống, vượt qua kiểm soát truy cập, sử dụng tài khoản của người khác, phát tán mã độc, quấy rối người dùng, làm sai lệch số liệu hoặc dùng nền tảng cho hoạt động không liên quan đến tuyển dụng hợp pháp.</p>
+      <p>Gian lận, giả mạo danh tính hoặc công ty, khai sai năng lực, đăng cơ hội việc làm không có thật, sửa chữa tài liệu để đánh lừa bên tuyển dụng và che giấu xung đột lợi ích đều có thể bị xử lý.</p>
+    </section>
+
+    <section>
+      <h2>13. Khóa, hạn chế tài khoản và gỡ tin</h2>
+      <p>Tài khoản có thể bị khóa hoặc hạn chế khi có dấu hiệu vi phạm điều khoản, gian lận, giả mạo, spam, đăng nội dung tuyển dụng không hợp lệ, gây rủi ro bảo mật hoặc ảnh hưởng đến hoạt động của hệ thống và người dùng khác. Mức xử lý phụ thuộc tính chất vụ việc và business rule đang được backend áp dụng.</p>
+      <p>Quản trị viên có thể gỡ một tin tuyển dụng đang hoạt động khi xác định có vi phạm. Người đăng sẽ nhận thông báo kèm lý do gỡ theo cơ chế thông báo hiện có. Dữ liệu lịch sử liên quan có thể được giữ lại để bảo toàn quy trình tuyển dụng, audit và xử lý tranh chấp.</p>
+    </section>
+
+    <section>
+      <h2>14. Quyền sở hữu và quyền sử dụng nội dung</h2>
+      <p>Người dùng vẫn chịu trách nhiệm và giữ các quyền hợp pháp đối với nội dung mình cung cấp. Khi tải nội dung lên, người dùng cho phép Chuyện Nghề lưu trữ, xử lý và hiển thị nội dung đó trong phạm vi cần thiết để vận hành chức năng đã yêu cầu và cung cấp cho đúng người có quyền.</p>
+      <p>Tên, giao diện, phần mềm và nội dung do Chuyện Nghề tạo ra được bảo vệ theo quyền sở hữu tương ứng. Không được sao chép, khai thác hoặc tạo sản phẩm phái sinh ngoài phạm vi pháp luật cho phép.</p>
+    </section>
+
+    <section>
+      <h2>15. Giới hạn trách nhiệm</h2>
+      <p>Chuyện Nghề nỗ lực duy trì dịch vụ ổn định và kiểm soát truy cập phù hợp nhưng không bảo đảm mọi tin tuyển dụng, hồ sơ, đánh giá hoặc Offer do người dùng cung cấp luôn chính xác hay dẫn đến kết quả mong muốn. Người dùng cần tự đánh giá thông tin và chịu trách nhiệm về quyết định tuyển dụng, tìm việc hoặc ký kết của mình.</p>
+      <p>Trong phạm vi pháp luật cho phép, nền tảng không chịu trách nhiệm cho thiệt hại phát sinh từ hành vi của bên thứ ba, thông tin sai lệch do người dùng cung cấp, gián đoạn ngoài khả năng kiểm soát hợp lý hoặc việc sử dụng dịch vụ trái với điều khoản này.</p>
+    </section>
+
+    <section>
+      <h2>16. Thay đổi dịch vụ và điều khoản</h2>
+      <p>Chuyện Nghề có thể bổ sung, điều chỉnh, tạm dừng hoặc ngừng một phần chức năng để bảo trì, tăng an toàn, đáp ứng yêu cầu vận hành hoặc pháp luật. Nội dung điều khoản có thể được cập nhật tương ứng; phiên bản và ngày hiệu lực được công bố trên trang này.</p>
+      <p>Việc thay đổi văn bản không tự động tạo nghĩa vụ chấp thuận lại cho tài khoản cũ nếu hệ thống chưa triển khai một flow chấp thuận mới riêng.</p>
+    </section>
+
+    <section>
+      <h2>17. Chấm dứt sử dụng</h2>
+      <p>Người dùng có thể ngừng sử dụng nền tảng bất cứ lúc nào. Việc ngừng sử dụng hoặc khóa tài khoản không nhất thiết xóa ngay các bản ghi cần giữ để hoàn tất quy trình đang mở, bảo vệ quyền lợi các bên, đáp ứng nghĩa vụ vận hành, bảo mật và audit.</p>
+    </section>
+
+    <section>
+      <h2>18. Liên hệ</h2>
+      <p>Nếu có câu hỏi về điều khoản, tài khoản hoặc một nội dung có dấu hiệu vi phạm, người dùng có thể liên hệ quản trị viên Chuyện Nghề qua kênh hỗ trợ được công bố trong giao diện vận hành. Khi gửi yêu cầu, vui lòng cung cấp thông tin đủ để xác định tài khoản hoặc nội dung liên quan, nhưng không gửi mật khẩu hay thông tin đăng nhập.</p>
+    </section>
+  </article>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

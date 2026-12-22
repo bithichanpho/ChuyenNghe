@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Có lỗi xảy ra — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+
+<main class="auth-wrap">
+  <div class="auth-card" style="text-align:center">
+    <div class="mono" style="font-size:13px;color:var(--muted);letter-spacing:0.1em" th:text="'LỖI ' + ${status}">LỖI 404</div>
+    <h1 style="margin-top:10px" th:text="${error != null ? error : 'Có lỗi xảy ra'}">Có lỗi xảy ra</h1>
+    <p class="sub" th:text="${message != null and !message.isBlank() ? message : 'Trang bạn tìm không tồn tại hoặc đã bị di chuyển.'}">…</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn btn-primary" th:href="@{/}">Về trang chủ</a>
+      <a class="btn btn-ghost" th:href="@{/jobs}">Xem việc làm</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

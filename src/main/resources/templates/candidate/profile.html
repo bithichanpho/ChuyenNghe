@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Hồ sơ & CV — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavCandidate('profile')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Hồ sơ &amp; CV</span></div>
+        <h1 style="margin-top:10px">Hồ sơ &amp; CV</h1>
+        <p class="desc">Hồ sơ trên website có thể được chỉnh sửa theo từng công việc. Khi dùng hồ sơ website để ứng tuyển, hệ thống yêu cầu hoàn thiện 100%.</p>
+      </div>
+    </div>
+
+    <div class="cv-grid">
+      <div>
+        <form id="cvForm" th:action="@{/candidate/profile}" method="post" th:object="${form}">
+          <section class="panel" style="margin-bottom:22px">
+            <div class="panel-head"><h3>Thông tin cơ bản</h3></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label class="field-label">Họ và tên</label><input class="input" type="text" th:value="${currentUser.fullName}" disabled></div>
+                <div class="field"><label class="field-label">Email</label><input class="input" type="text" th:value="${currentUser.email}" disabled></div>
+                <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'field--error'"><label class="field-label" for="cvTitle">Vị trí ứng tuyển</label><input class="input" id="cvTitle" maxlength="150" th:field="*{title}" placeholder="Ví dụ: Lập trình viên Front-end"><div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Lỗi</div></div>
+                <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'field--error'"><label class="field-label" for="cvPhone">Số điện thoại</label><input class="input" id="cvPhone" type="tel" inputmode="tel" maxlength="30" th:field="*{phone}" placeholder="0912 345 678"><div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi</div></div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('skills')} ? 'field--error'"><label class="field-label" for="cvSkills">Kỹ năng (phân tách bằng dấu phẩy)</label><input class="input" id="cvSkills" maxlength="500" th:field="*{skills}" placeholder="ReactJS, TypeScript, Figma"><div class="field-error" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}">Lỗi</div></div>
+            </div>
+          </section>
+
+          <section class="panel" style="margin-bottom:22px">
+            <div class="panel-head"><h3>Giới thiệu &amp; kinh nghiệm</h3></div>
+            <div class="panel-body">
+              <div class="field" th:classappend="${#fields.hasErrors('summary')} ? 'field--error'"><label class="field-label" for="cvSummary">Vài dòng về bạn</label><textarea class="textarea" id="cvSummary" maxlength="2000" th:field="*{summary}" placeholder="Điều gì khiến bạn phù hợp với vị trí đang tìm?"></textarea><div class="field-error" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}">Lỗi</div></div>
+              <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('experienceYears')} ? 'field--error'"><label class="field-label" for="cvExperienceYears">Số năm kinh nghiệm</label><input class="input" id="cvExperienceYears" type="number" min="0" max="60" th:field="*{experienceYears}" placeholder="Ví dụ: 2"><div class="field-error" th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}">Lỗi</div></div>
+                <div></div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('experience')} ? 'field--error'"><label class="field-label" for="cvExperience">Kinh nghiệm làm việc</label><textarea class="textarea" id="cvExperience" maxlength="4000" th:field="*{experience}" style="min-height:130px" placeholder="Ví dụ: 2023–nay · Lập trình viên Front-end tại …"></textarea><div class="field-error" th:if="${#fields.hasErrors('experience')}" th:errors="*{experience}">Lỗi</div></div>
+              <div class="field" th:classappend="${#fields.hasErrors('education')} ? 'field--error'"><label class="field-label" for="cvEducation">Học vấn</label><textarea class="textarea" id="cvEducation" maxlength="2000" th:field="*{education}" style="min-height:90px" placeholder="Ví dụ: 2019–2023 · Đại học …"></textarea><div class="field-error" th:if="${#fields.hasErrors('education')}" th:errors="*{education}">Lỗi</div></div>
+            </div>
+          </section>
+
+          <div class="row">
+            <button class="btn btn-primary" type="submit">Lưu hồ sơ</button>
+            <span class="small text-muted">Thông tin được lưu trực tiếp vào hồ sơ tài khoản.</span>
+          </div>
+        </form>
+
+        <section class="panel" style="margin-top:22px">
+          <div class="panel-head"><h3>CV PDF tải từ máy</h3></div>
+          <div class="panel-body">
+            <p class="small text-muted">Tối đa 5 MB. File PDF có thể dùng trực tiếp khi ứng tuyển bằng lựa chọn “CV PDF từ máy”.</p>
+            <form th:action="@{/candidate/profile/cv}" method="post" enctype="multipart/form-data" class="row" style="align-items:flex-end;gap:10px;margin-top:12px">
+              <div class="field" th:classappend="${cvError != null} ? ' field--error'" style="flex:1"><label class="field-label" for="cvFile">Chọn CV PDF</label><input class="input" id="cvFile" name="cv" type="file" accept="application/pdf,.pdf" required><div class="field-error" th:if="${cvError != null}" th:text="${cvError}">CV không hợp lệ</div></div>
+              <button class="btn btn-primary" type="submit">Tải lên</button>
+            </form>
+            <div class="notice" style="margin-top:12px" th:if="${profile.cvOriginalName != null}">
+              <span>CV hiện tại: <b th:text="${profile.cvOriginalName}">CV.pdf</b></span>
+              <a class="btn-link" th:href="@{/candidate/profile/cv/download}">Tải xuống →</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="cv-preview" aria-label="Xem trước CV">
+        <div class="section-label" style="margin-bottom:10px">Xem trước</div>
+        <div class="cv-paper" id="cvPaper">
+          <h4 id="pvName" th:text="${currentUser.fullName}">Họ và tên</h4>
+          <div class="role" id="pvRole" th:text="${form.title}">Vị trí ứng tuyển</div>
+          <div class="sec"><div class="k">Liên hệ</div><div class="small" id="pvEmail" th:text="${currentUser.email}">email</div><div class="small" id="pvPhone" th:text="${form.phone}">SĐT</div></div>
+          <div class="sec"><div class="k">Kinh nghiệm</div><div class="small" style="white-space:pre-line" th:text="${form.experience}">—</div></div>
+          <div class="sec"><div class="k">Kỹ năng</div><div id="pvSkills"><span class="chip" th:each="skill : ${profile.skillList}" th:text="${skill}">Kỹ năng</span><span class="small text-muted" th:if="${#lists.isEmpty(profile.skillList)}">Chưa có kỹ năng</span></div></div>
+          <div class="sec"><div class="k">Học vấn</div><div class="small" style="white-space:pre-line" th:text="${form.education}">—</div></div>
+        </div>
+        <div class="notice" style="margin-top:16px"><span>Hồ sơ web và CV PDF là hai nguồn ứng tuyển khác nhau. Khi dùng hồ sơ web cho một Job, bạn được phép chỉnh nội dung trước khi gửi.</span></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

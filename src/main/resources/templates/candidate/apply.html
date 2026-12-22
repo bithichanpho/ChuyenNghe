@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Ứng tuyển — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap page-head">
+    <div class="crumbs"><a th:href="@{/jobs}">Việc làm</a><span class="sep">/</span><span>Ứng tuyển</span></div>
+    <h1><span th:text="${reapply} ? 'Ứng tuyển lại' : 'Ứng tuyển'">Ứng tuyển</span> <span th:text="${job.title}">Vị trí</span></h1>
+    <p class="desc"><span th:text="${job.company.name}">Công ty</span> · <span th:text="${job.location}">Địa điểm</span> · hạn <span th:text="${job.deadlineText}">—</span></p>
+  </div>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="notice notice--info" th:if="${reapply}" style="margin-bottom:14px">
+        Attempt trước của bạn cho tin này đã kết thúc. Hồ sơ mới sẽ được lưu thành một Application riêng để giữ nguyên lịch sử attempt cũ.
+      </div>
+      <div class="grid grid--2">
+        <section class="panel">
+          <div class="panel-head"><h3>1. Gửi CV PDF từ máy</h3></div>
+          <div class="panel-body">
+            <p class="small text-muted">Dùng khi bạn đã có CV PDF riêng. Lựa chọn này <b>không yêu cầu</b> hồ sơ website đạt 100%.</p>
+            <form th:action="@{/candidate/apply/{id}/cv(id=${job.id})}" method="post" enctype="multipart/form-data" style="margin-top:14px">
+              <div class="field" th:classappend="${cvError != null} ? 'field--error'"><label class="field-label" for="cv">CV PDF (tối đa 5 MB) <span class="req">*</span></label><input class="input" id="cv" name="cv" type="file" accept="application/pdf,.pdf" required><div class="field-error" th:if="${cvError != null}" th:text="${cvError}">CV không hợp lệ</div></div>
+              <div class="field" th:classappend="${coverNoteError != null} ? 'field--error'"><label class="field-label" for="coverCv">Thư giới thiệu <span class="text-muted">(không bắt buộc)</span></label><textarea class="textarea" id="coverCv" name="coverNote" maxlength="1000" th:text="${coverNoteValue != null ? coverNoteValue : ''}" placeholder="Vài dòng giới thiệu vì sao bạn phù hợp..."></textarea><div class="field-error" th:if="${coverNoteError != null}" th:text="${coverNoteError}">Thư giới thiệu không hợp lệ</div></div>
+              <button class="btn btn-primary btn-block" type="submit">Gửi đơn kèm CV PDF</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>2. Dùng hồ sơ trên website</h3><b th:text="${profile.completionPercent} + '%'">0%</b></div>
+          <div class="panel-body">
+            <div class="notice notice--ok" th:if="${profileComplete}" style="margin-bottom:12px">Hồ sơ hiện đã đầy đủ. Bạn có thể chỉnh lại nội dung bên dưới để phù hợp hơn với mô tả công việc; thay đổi sẽ được lưu vào hồ sơ tài khoản và snapshot vào đơn này.</div>
+            <div class="notice notice--warn" th:unless="${profileComplete}" style="margin-bottom:12px">
+              <div><b>Hồ sơ website chưa đầy đủ.</b> Hãy bổ sung ngay tại đây. Chỉ khi đạt 100% hệ thống mới gửi đơn bằng hồ sơ website.</div>
+              <ul style="margin:8px 0 0 18px"><li th:each="m : ${missingFields}" th:text="${m}">—</li></ul>
+            </div>
+            <div class="notice notice--danger" th:if="${errorMessage}" style="margin-bottom:12px" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/candidate/apply/{id}/profile(id=${job.id})}" method="post" th:object="${form}">
+              <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'field--error'"><label class="field-label" for="pTitle">Chức danh</label><input class="input" id="pTitle" maxlength="150" th:field="*{title}" placeholder="Data Engineer"><div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Lỗi</div></div>
+                <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'field--error'"><label class="field-label" for="pPhone">Số điện thoại</label><input class="input" id="pPhone" type="tel" inputmode="tel" maxlength="30" th:field="*{phone}" placeholder="0912 345 678"><div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi</div></div>
+              </div>
+              <div class="field" th:classappend="${#fields.hasErrors('skills')} ? 'field--error'"><label class="field-label" for="pSkills">Kỹ năng</label><input class="input" id="pSkills" maxlength="500" th:field="*{skills}" placeholder="Python, SQL, Spark"><div class="field-error" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}">Lỗi</div></div>
+              <div class="field" th:classappend="${#fields.hasErrors('summary')} ? 'field--error'"><label class="field-label" for="pSummary">Giới thiệu</label><textarea class="textarea" id="pSummary" maxlength="2000" th:field="*{summary}"></textarea><div class="field-error" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}">Lỗi</div></div>
+              <div class="field" th:classappend="${#fields.hasErrors('experience')} ? 'field--error'"><label class="field-label" for="pExperience">Kinh nghiệm</label><textarea class="textarea" id="pExperience" maxlength="4000" th:field="*{experience}"></textarea><div class="field-error" th:if="${#fields.hasErrors('experience')}" th:errors="*{experience}">Lỗi</div></div>
+              <div class="field" th:classappend="${#fields.hasErrors('education')} ? 'field--error'"><label class="field-label" for="pEducation">Học vấn</label><textarea class="textarea" id="pEducation" maxlength="2000" th:field="*{education}"></textarea><div class="field-error" th:if="${#fields.hasErrors('education')}" th:errors="*{education}">Lỗi</div></div>
+              <div class="field" th:classappend="${coverNoteError != null} ? 'field--error'"><label class="field-label" for="coverProfile">Thư giới thiệu <span class="text-muted">(không bắt buộc)</span></label><textarea class="textarea" id="coverProfile" name="coverNote" maxlength="1000" th:text="${coverNoteValue != null ? coverNoteValue : ''}" placeholder="Bạn có thể điều chỉnh thư giới thiệu cho riêng Job này..."></textarea><div class="field-error" th:if="${coverNoteError != null}" th:text="${coverNoteError}">Thư giới thiệu không hợp lệ</div></div>
+              <button class="btn btn-accent btn-block" type="submit" th:text="${profileComplete} ? 'Gửi đơn bằng hồ sơ website' : 'Lưu hồ sơ & kiểm tra để tiếp tục'">Gửi đơn</button>
+            </form>
+            <p class="caption" style="margin-top:10px">Thay đổi ở lựa chọn này được lưu vào hồ sơ cá nhân. Đơn ứng tuyển giữ một snapshot để nhà tuyển dụng xem đúng thông tin tại thời điểm nộp.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

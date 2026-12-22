@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Báo cáo tuyển dụng — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('analytics')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:14px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><a th:href="@{/employer/dashboard}">Nhà tuyển dụng</a><span class="sep">/</span><span>Báo cáo</span></div>
+    <div class="analytics-head">
+      <div>
+        <h1 style="margin-top:10px">Báo cáo tuyển dụng</h1>
+        <p class="desc">Theo dõi hiệu quả tin tuyển dụng, phễu ứng tuyển và tiến độ tuyển người. Số liệu được tổng hợp trực tiếp từ database của công ty.</p>
+      </div>
+      <div class="analytics-head__actions">
+        <a class="btn btn-ghost" th:href="@{/employer/candidates}">Quản lý ứng viên</a>
+        <a class="btn btn-ghost" th:href="@{/employer/dashboard}">Tổng quan</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap analytics-page" style="padding-bottom:48px">
+    <section class="analytics-stat-grid">
+      <div class="card stat-card"><div class="label">Tin tuyển dụng</div><div class="value" th:text="${analytics.totalJobs}">0</div><div class="small text-muted"><span th:text="${analytics.activeJobs}">0</span> đang hiển thị · <span th:text="${analytics.pendingJobs}">0</span> chờ duyệt</div></div>
+      <div class="card stat-card"><div class="label">Lượt xem</div><div class="value" th:text="${#numbers.formatInteger(analytics.totalViews, 1, 'POINT')}">0</div><div class="small text-muted">Tổng lượt xem toàn bộ tin của công ty</div></div>
+      <div class="card stat-card"><div class="label">Hồ sơ</div><div class="value" th:text="${analytics.totalApplications}">0</div><div class="small text-muted"><span th:text="${analytics.applicationToAcceptedRate + '%'}">0%</span> đã đi tới nhận việc</div></div>
+      <div class="card stat-card"><div class="label">Đã nhận việc</div><div class="value" th:text="${analytics.acceptedApplications}">0</div><div class="small text-muted">Offer → accepted: <span th:text="${analytics.offerToAcceptedRate + '%'}">0%</span></div></div>
+      <div class="card stat-card"><div class="label">Từ chối offer</div><div class="value" th:text="${analytics.offerDeclinedApplications}">0</div><div class="small text-muted">Offer bị ứng viên từ chối: <span th:text="${analytics.offerDeclinedRate + '%'}">0%</span></div></div>
+    </section>
+
+    <div class="analytics-grid analytics-grid--top">
+      <section class="panel">
+        <div class="panel-head"><h3>Phễu tuyển dụng</h3><span class="small text-muted">Trạng thái hiện tại + kết quả offer</span></div>
+        <div class="panel-body analytics-funnel">
+          <div class="funnel-row" th:each="st : ${analyticsStatuses}">
+            <div class="funnel-row__label"><span th:text="${st.label}">Trạng thái</span><strong th:text="${analytics.count(st)}">0</strong></div>
+            <div class="funnel-bar"><span th:style="|width:${analytics.totalApplications == 0 ? 0 : (analytics.count(st) * 100.0 / analytics.totalApplications)}%|" ></span></div>
+          </div>
+          <div class="analytics-rates">
+            <div><span>Ứng tuyển → Phỏng vấn</span><strong th:text="${analytics.applyToInterviewRate + '%'}">0%</strong></div>
+            <div><span>Phỏng vấn → Offer</span><strong th:text="${analytics.interviewToOfferRate + '%'}">0%</strong></div>
+            <div><span>Offer → Nhận việc</span><strong th:text="${analytics.offerToAcceptedRate + '%'}">0%</strong></div>
+            <div><span>Offer → Từ chối</span><strong th:text="${analytics.offerDeclinedRate + '%'}">0%</strong></div>
+          </div>
+          <div class="analytics-note notice" style="margin-top:14px">
+            <span><strong>Phân biệt:</strong> “Đã rút đơn” chỉ tính các đơn rút trước Offer; “Từ chối offer” là các đơn ở trạng thái WITHDRAWN nhưng Offer tương ứng ở trạng thái DECLINED.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h3>Xu hướng 6 tháng</h3><span class="small text-muted">Hồ sơ nộp theo tháng · phỏng vấn/nhận việc theo trạng thái hiện tại</span></div>
+        <div class="panel-body analytics-trend">
+          <div class="trend-legend"><span><i class="dot dot--plain"></i> Hồ sơ</span><span><i class="dot dot--outline"></i> Phỏng vấn</span><span><i class="dot dot--dark"></i> Nhận việc</span></div>
+          <div class="trend-chart">
+            <div class="trend-col" th:each="m : ${analytics.monthly}">
+              <div class="trend-bars" aria-hidden="true">
+                <span class="trend-bar trend-bar--applications" th:style="'height:' + ${m.maxBarPercent} + '%'"></span>
+                <span class="trend-bar trend-bar--interviews" th:style="|height:${m.interviewBarPercent}%|"></span>
+                <span class="trend-bar trend-bar--accepted" th:style="|height:${m.acceptedBarPercent}%|"></span>
+              </div>
+              <strong th:text="${m.applications}">0</strong>
+              <span class="mono micro text-muted" th:text="${m.label}">09/2026</span>
+              <span class="micro text-muted" th:if="${m.offerDeclined > 0}" th:text="|Từ chối offer: ${m.offerDeclined}|">Từ chối offer: 0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel analytics-job-panel">
+      <div class="panel-head"><h3>Hiệu quả theo tin tuyển dụng</h3><span class="small text-muted">Top 10 tin có nhiều hồ sơ nhất</span></div>
+      <div class="table-scroll">
+        <table class="table" aria-label="Hiệu quả tin tuyển dụng">
+          <thead><tr><th>Tin tuyển dụng</th><th>Views</th><th>Hồ sơ</th><th>Đã nhận</th><th>Tỷ lệ hồ sơ / view</th><th>Tỷ lệ nhận / hồ sơ</th></tr></thead>
+          <tbody>
+            <tr th:each="j : ${analytics.jobs}">
+              <td><div class="t-title"><a th:href="@{/employer/candidates(jobId=${j.jobId})}" th:text="${j.title}">Tin</a></div><div class="t-sub">Chỉ tiêu: <span th:text="${j.quantity}">1</span></div></td>
+              <td class="num" th:text="${j.views}">0</td>
+              <td class="num" th:text="${j.applications}">0</td>
+              <td class="num" th:text="${j.accepted}">0</td>
+              <td><span class="chip" th:text="${j.applicationRate + '%'}">0%</span></td>
+              <td><span class="chip" th:text="${j.hireRate + '%'}">0%</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(analytics.jobs)}"><td colspan="6"><div class="empty empty--inline"><h3>Chưa có dữ liệu tuyển dụng</h3><p>Khi công ty nhận được hồ sơ, báo cáo theo tin sẽ xuất hiện tại đây.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="analytics-note notice" style="margin-top:18px">
+      <span><strong>Lưu ý:</strong> tỷ lệ trong báo cáo là tỷ lệ mô tả từ dữ liệu hiện có, không phải dự báo kết quả tuyển dụng. Hồ sơ đã rút hoặc bị từ chối vẫn được giữ trong số liệu lịch sử.</span>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

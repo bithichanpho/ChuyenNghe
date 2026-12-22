@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Hồ sơ ứng viên — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('candidates')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap page-head" style="padding-bottom:14px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Ứng viên</span></div>
+    <h1 style="margin-top:10px">Hồ sơ ứng viên</h1>
+    <p class="desc">Tìm kiếm, lọc, shortlist, lưu yêu thích, chấm điểm và quản lý toàn bộ các vòng phỏng vấn của ứng viên.</p>
+  </div>
+
+  <div class="wrap employer-candidates-page" style="padding-bottom:40px">
+    <form class="candidate-filters panel" method="get" th:action="@{/employer/candidates}">
+      <div class="candidate-filters__head">
+        <div>
+          <div class="mono micro text-muted">BỘ LỌC</div>
+          <strong>Thu gọn danh sách ứng viên</strong>
+        </div>
+        <a class="btn btn-ghost btn-sm" th:href="@{/employer/candidates}">Xoá lọc</a>
+      </div>
+      <div class="candidate-filters__fields candidate-filters__fields--advanced">
+        <label class="field candidate-filter-field"><span class="field-label">Tin tuyển dụng</span><select class="select" name="jobId"><option value="">Tất cả tin</option><option th:each="job : ${myJobs}" th:value="${job.id}" th:text="${job.title}" th:selected="${fJobId != null and fJobId == job.id}"></option></select></label>
+        <label class="field candidate-filter-field"><span class="field-label">Trạng thái</span><select class="select" name="status"><option value="">Tất cả trạng thái</option><option th:each="st : ${statuses}" th:if="${!st.candidateOnly}" th:value="${st.name()}" th:text="${st.label}" th:selected="${fStatus == st}"></option></select></label>
+        <label class="field candidate-filter-field"><span class="field-label">Tên / email / chức danh</span><input class="input" name="keyword" th:value="${fKeyword}" placeholder="Ví dụ: Nguyễn Minh Anh"></label>
+        <label class="field candidate-filter-field"><span class="field-label">Kỹ năng</span><input class="input" name="skill" th:value="${fSkill}" placeholder="Java, Spring Boot…"></label>
+        <label class="field candidate-filter-field"><span class="field-label">Học vấn</span><input class="input" name="education" th:value="${fEducation}" placeholder="Đại học Bách Khoa…"></label>
+        <label class="field candidate-filter-field"><span class="field-label">Kinh nghiệm từ (năm)</span><input class="input" type="number" min="0" max="60" name="minExperienceYears" th:value="${fMinExperience}"></label>
+        <label class="field candidate-filter-field"><span class="field-label">Đến (năm)</span><input class="input" type="number" min="0" max="60" name="maxExperienceYears" th:value="${fMaxExperience}"></label>
+        <label class="field candidate-filter-field"><span class="field-label">Shortlist</span><select class="select" name="shortlisted"><option value="">Tất cả</option><option value="true" th:selected="${fShortlisted == true}">Chỉ shortlist</option><option value="false" th:selected="${fShortlisted == false}">Không shortlist</option></select></label>
+        <label class="field candidate-filter-field"><span class="field-label">Yêu thích</span><select class="select" name="favorite"><option value="">Tất cả</option><option value="true" th:selected="${fFavorite == true}">Đang yêu thích</option><option value="false" th:selected="${fFavorite == false}">Không yêu thích</option></select></label>
+        <label class="field candidate-filter-field"><span class="field-label">Talent Pool</span><select class="select" name="talentPool"><option value="">Tất cả</option><option value="true" th:selected="${fTalentPool == true}">Trong Talent Pool</option><option value="false" th:selected="${fTalentPool == false}">Ngoài Talent Pool</option></select></label>
+        <div class="candidate-filter-actions"><button class="btn btn-primary" type="submit">Áp dụng bộ lọc</button></div>
+      </div>
+    </form>
+
+    <div class="table-card candidate-table-card" th:if="${!applications.empty}">
+      <div class="table-scroll">
+        <table class="table candidate-table" aria-label="Danh sách ứng viên">
+          <colgroup>
+            <col class="candidate-col-identity">
+            <col class="candidate-col-job">
+            <col class="candidate-col-date">
+            <col class="candidate-col-status">
+            <col class="candidate-col-actions">
+            <col class="candidate-col-update">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Ứng viên</th>
+              <th scope="col">Vị trí ứng tuyển</th>
+              <th scope="col">Nộp lúc</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col">Thao tác</th>
+              <th scope="col">Cập nhật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <th:block th:each="a : ${applications.content}">
+              <tr>
+                <td data-label="Ứng viên">
+                  <div class="candidate-identity-cell">
+                    <div class="candidate-quick-actions" th:if="${canRecruit}" aria-label="Gắn cờ ứng viên">
+                      <form class="candidate-toggle-form" th:action="@{/employer/applications/{id}/shortlist(id=${a.id})}" method="post">
+                        <button class="candidate-quick-btn" type="submit" th:classappend="${a.shortlisted ? ' is-active' : ''}" th:attr="aria-pressed=${a.shortlisted ? 'true' : 'false'}" th:title="${a.shortlisted ? 'Bỏ shortlist' : 'Shortlist'}">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14l-6-3-6 3V6a2 2 0 0 1 2-2Z"/><path d="m9.5 10 1.7 1.7L14.8 8"/></svg>
+                          <span class="sr-only" th:text="${a.shortlisted ? 'Bỏ shortlist' : 'Shortlist'}">Shortlist</span>
+                        </button>
+                      </form>
+                      <form class="candidate-toggle-form" th:action="@{/employer/applications/{id}/favorite(id=${a.id})}" method="post">
+                        <button class="candidate-quick-btn" type="submit" th:classappend="${a.favorite ? ' is-active' : ''}" th:attr="aria-pressed=${a.favorite ? 'true' : 'false'}" th:title="${a.favorite ? 'Bỏ yêu thích' : 'Yêu thích'}">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.3-8.8 10-8.8 10s-8.8-4.7-8.8-10A4.8 4.8 0 0 1 8 4c1.4 0 3 .7 4 2 1-1.3 2.6-2 4-2a4.8 4.8 0 0 1 4.8 4.8Z"/></svg>
+                          <span class="sr-only" th:text="${a.favorite ? 'Bỏ yêu thích' : 'Yêu thích'}">Yêu thích</span>
+                        </button>
+                      </form>
+                      <form class="candidate-toggle-form" th:action="@{/employer/applications/{id}/talent-pool(id=${a.id})}" method="post">
+                        <button class="candidate-quick-btn" type="submit" th:classappend="${a.talentPoolMember ? ' is-active' : ''}" th:attr="aria-pressed=${a.talentPoolMember ? 'true' : 'false'}" th:title="${a.talentPoolMember ? 'Bỏ khỏi Talent Pool' : 'Đưa vào Talent Pool'}">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          <span class="sr-only" th:text="${a.talentPoolMember ? 'Bỏ khỏi Talent Pool' : 'Đưa vào Talent Pool'}">Talent Pool</span>
+                        </button>
+                      </form>
+                    </div>
+                    <div class="row candidate-identity" style="gap:10px">
+                      <span class="avatar" th:text="${a.snapshotName != null ? #strings.substring(a.snapshotName, 0, 1) : '?'}">M</span>
+                      <div>
+                        <div class="t-title"><a th:href="${'#cvModal-' + a.id}" data-cv-open th:attr="data-cv-target=${'cvModal-' + a.id}" th:text="${a.snapshotName != null ? a.snapshotName : a.candidate.fullName}">Ứng viên</a></div>
+                        <div class="t-sub" th:text="${a.snapshotEmail != null ? a.snapshotEmail : (a.candidate != null ? a.candidate.email : '—')}">email</div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td data-label="Vị trí ứng tuyển">
+                  <div class="t-title"><a th:if="${a.job != null and canRecruit}" th:href="@{/employer/jobs/{id}/edit(id=${a.job.id})}" th:text="${a.job.title}">Tin</a><span th:unless="${a.job != null and canRecruit}" th:text="${a.job != null ? a.job.title : 'Tin tuyển dụng'}">Tin</span></div>
+                  <div class="t-sub"><span th:text="${a.snapshotTitle != null ? a.snapshotTitle : '—'}">Chức danh</span> · <span th:text="${a.submissionType != null ? a.submissionType.label : '—'}">Nguồn hồ sơ</span></div>
+                </td>
+                <td class="num" data-label="Nộp lúc" th:text="${a.appliedText}">—</td>
+                <td data-label="Trạng thái"><span class="badge" th:classappend="${a.statusCss}"><span class="dot"></span><span th:text="${a.statusLabel}">Trạng thái</span></span><div class="candidate-flags"><span class="chip" th:if="${a.evaluationCount > 0}" th:text="${'Score ' + a.evaluationAverageScore + '/10 · ' + a.evaluationCount + ' đánh giá'}">Score</span></div></td>
+                <td data-label="Thao tác">
+                  <div class="t-actions candidate-actions">
+                    <div class="candidate-actions__top" aria-label="Thao tác ứng viên">
+                      <button class="btn btn-ghost btn-sm candidate-action-btn candidate-action-btn--cv" type="button" data-cv-open th:attr="data-cv-target=${'cvModal-' + a.id}" title="Xem hồ sơ và CV tại thời điểm ứng tuyển">Xem CV</button>
+                    </div>
+                    <dialog class="modal cv-modal" th:id="${'cvModal-' + a.id}" th:attr="aria-labelledby=${'cvModalTitle-' + a.id}" aria-modal="true">
+                      <div class="cv-modal__head modal-head">
+                        <div>
+                          <div class="mono micro text-muted">HỒ SƠ ỨNG VIÊN</div>
+                          <h3 th:id="${'cvModalTitle-' + a.id}" th:text="${a.snapshotName != null ? a.snapshotName : a.candidate.fullName}">Ứng viên</h3>
+                          <div class="small text-muted" th:text="${a.snapshotTitle != null ? a.snapshotTitle : '—'}">Chức danh</div>
+                        </div>
+                        <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+                      </div>
+                      <div class="cv-modal__body modal-body">
+                        <div class="cv-modal__grid">
+                          <aside class="cv-modal__profile">
+                            <div class="cv-modal__profile-head">
+                              <span class="avatar avatar--lg" th:text="${a.snapshotName != null and !a.snapshotName.isBlank() ? #strings.substring(a.snapshotName,0,1).toUpperCase() : '?'}">M</span>
+                              <div>
+                                <strong th:text="${a.snapshotName != null ? a.snapshotName : a.candidate.fullName}">Ứng viên</strong>
+                                <div class="small text-muted" th:text="${a.snapshotEmail != null ? a.snapshotEmail : (a.candidate != null ? a.candidate.email : '—')}">email</div>
+                              </div>
+                            </div>
+                            <div class="cv-modal__meta" >
+                              <div><span class="field-label">Điện thoại</span><span th:text="${a.snapshotPhone != null and !a.snapshotPhone.isBlank() ? a.snapshotPhone : '—'}">—</span></div>
+                              <div><span class="field-label">Chức danh</span><span th:text="${a.snapshotTitle != null and !a.snapshotTitle.isBlank() ? a.snapshotTitle : '—'}">—</span></div>
+                              <div th:if="${a.snapshotSkills != null and !a.snapshotSkills.isBlank()}"><span class="field-label">Kỹ năng</span><span th:text="${a.snapshotSkills}" style="white-space:pre-line">—</span></div>
+                              <div th:if="${a.snapshotSummary != null and !a.snapshotSummary.isBlank()}"><span class="field-label">Giới thiệu</span><span th:text="${a.snapshotSummary}" style="white-space:pre-line">—</span></div>
+                              <div th:if="${a.snapshotExperience != null and !a.snapshotExperience.isBlank()}"><span class="field-label">Kinh nghiệm</span><span th:text="${a.snapshotExperience}" style="white-space:pre-line">—</span></div>
+                              <div th:if="${a.snapshotEducation != null and !a.snapshotEducation.isBlank()}"><span class="field-label">Học vấn</span><span th:text="${a.snapshotEducation}" style="white-space:pre-line">—</span></div>
+                              <div th:if="${a.coverNote != null and !a.coverNote.isBlank()}"><span class="field-label">Thư giới thiệu</span><span th:text="${a.coverNote}" style="white-space:pre-line">—</span></div>
+                            </div>
+                          </aside>
+                          <section class="cv-modal__document">
+                            <div class="cv-modal__document-head">
+                              <div>
+                                <strong>CV đã nộp</strong>
+                                <div class="small text-muted" th:text="${a.snapshotCvOriginalName != null ? a.snapshotCvOriginalName : 'Hồ sơ website'}">Hồ sơ</div>
+                              </div>
+                              <a class="btn btn-ghost btn-sm" th:if="${a.snapshotCvStoredPath != null}" th:href="@{/employer/applications/{id}/cv(id=${a.id})}">Tải PDF</a>
+                            </div>
+                            <div class="cv-modal__pdf" th:if="${a.snapshotCvStoredPath != null}">
+                              <div class="cv-modal__pdf-placeholder">Đang mở CV…</div>
+                              <iframe title="CV ứng viên" loading="lazy" th:attr="data-cv-src=@{/employer/applications/{id}/cv(id=${a.id},inline=true)}"></iframe>
+                            </div>
+                            <div class="cv-modal__web-profile" th:unless="${a.snapshotCvStoredPath != null}">
+                              <div class="empty empty--inline">
+                                <h3>Ứng viên dùng hồ sơ website</h3>
+                                <p>Thông tin bên trái là snapshot hồ sơ tại thời điểm ứng tuyển.</p>
+                              </div>
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                      <div class="modal-foot cv-modal__foot">
+                        <span class="small text-muted" th:text="${a.submissionType != null ? 'Nguồn: ' + a.submissionType.label : ''}">Nguồn hồ sơ</span>
+                        <button class="btn btn-ghost" type="button" data-modal-close>Đóng</button>
+                      </div>
+                    </dialog>
+                    <div class="candidate-actions__interview" th:if="${a.interview != null}">
+                      <a class="btn btn-ghost btn-sm candidate-action-btn candidate-action-btn--interview-edit" th:if="${canManageInterviews and (a.interview.status.name() == 'SCHEDULED' or a.interview.status.name() == 'CONFIRMED')}" th:href="@{/employer/interviews/{id}/edit(id=${a.interview.id})}" th:text="${'Sửa ' + a.interview.displayTitle}" title="Chỉnh sửa vòng phỏng vấn">Sửa vòng</a>
+                      <a class="btn btn-ghost btn-sm candidate-action-btn" th:href="@{/employer/applications/{id}/interviews(id=${a.id})}">Xem vòng PV</a>
+                      <a class="btn btn-ghost btn-sm candidate-action-btn" th:href="@{/employer/applications/{id}/evaluation(id=${a.id},roundId=${a.interview.id})}">Đánh giá</a>
+                    </div>
+                      <a class="btn btn-ghost btn-sm candidate-action-btn candidate-action-btn--schedule" th:if="${canManageInterviews and (a.status.name() == 'SCREENING' or (a.status.name() == 'INTERVIEW' and (a.interview == null or a.interview.status.name() == 'DECLINED' or a.interview.status.name() == 'CANCELLED' or a.interview.status.name() == 'NO_SHOW' or a.interview.status.name() == 'COMPLETED')))}" th:href="@{/employer/applications/{id}/interview(id=${a.id})}">Lên lịch vòng mới</a>
+                  </div>
+                </td>
+                <td data-label="Cập nhật">
+                  <div class="candidate-update-cell">
+                    <form class="candidate-status-form" th:id="${'candidateStatusForm-' + a.id}" th:if="${canRecruit and !a.status.terminal}" th:action="@{/employer/applications/{id}/status(id=${a.id})}" method="post" th:attr="data-initial-status=${statusValueId == a.id ? statusValue : a.status.name()}">
+                      <div class="field candidate-status-field" th:classappend="${statusErrorId == a.id} ? ' field--error'" style="margin:0">
+                        <select class="select candidate-status-select" name="status" aria-label="Cập nhật trạng thái">
+                          <option th:each="st : ${statuses}" th:if="${st == a.status or (a.status.canTransitionTo(st) and !st.candidateOnly)}" th:value="${st.name()}" th:text="${st.label}" th:selected="${(statusValueId == a.id and statusValue == st.name()) or (statusValueId != a.id and a.status == st)}"></option>
+                        </select>
+                        <div class="field-error" th:if="${statusErrorId == a.id}" th:text="${statusFieldError}">Lỗi trạng thái</div>
+                      </div>
+                      <div class="field candidate-status-reason" th:classappend="${statusReasonErrorId == a.id} ? ' field--error'" style="margin:8px 0 0" th:attr="data-show-reason=${(statusValueId == a.id and statusValue == 'REJECTED') or statusReasonErrorId == a.id}">
+                        <input class="input" type="text" name="reason" maxlength="1000" placeholder="Lý do / feedback khi từ chối" th:required="${statusValueId == a.id and statusValue == 'REJECTED' or statusReasonErrorId == a.id}" th:value="${statusReasonValueId == a.id ? statusReasonValue : ''}" aria-label="Lý do / feedback khi từ chối">
+                        <div class="field-error" th:if="${statusReasonErrorId == a.id}" th:text="${statusReasonFieldError}">Lỗi lý do</div>
+                      </div>
+                      <button class="btn btn-primary btn-sm candidate-status-save" type="submit" disabled>Lưu</button>
+                    </form>
+                    <span class="small text-muted candidate-ended" th:if="${a.status.terminal}">Đã kết thúc</span>
+                  </div>
+                </td>
+              </tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <nav class="candidate-pagination" th:if="${applications.totalPages > 1}" aria-label="Phân trang ứng viên">
+      <a class="btn btn-ghost btn-sm" th:if="${applications.hasPrevious()}" th:href="@{/employer/candidates(page=${applications.number-1},size=${applications.size},jobId=${fJobId},status=${fStatus},keyword=${fKeyword},skill=${fSkill},education=${fEducation},minExperienceYears=${fMinExperience},maxExperienceYears=${fMaxExperience},shortlisted=${fShortlisted},favorite=${fFavorite},talentPool=${fTalentPool})}">← Trước</a>
+      <span class="small text-muted">Trang <b th:text="${applications.number + 1}">1</b> / <b th:text="${applications.totalPages}">1</b> · <span th:text="${applications.totalElements}">0</span> ứng viên</span>
+      <a class="btn btn-ghost btn-sm" th:if="${applications.hasNext()}" th:href="@{/employer/candidates(page=${applications.number+1},size=${applications.size},jobId=${fJobId},status=${fStatus},keyword=${fKeyword},skill=${fSkill},education=${fEducation},minExperienceYears=${fMinExperience},maxExperienceYears=${fMaxExperience},shortlisted=${fShortlisted},favorite=${fFavorite},talentPool=${fTalentPool})}">Sau →</a>
+    </nav>
+    <div class="empty" th:if="${applications.empty}">
+      <div class="glyph">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </div>
+      <h3>Chưa có ứng viên nào</h3>
+      <p>Khi ứng viên nộp đơn vào tin của công ty, hồ sơ sẽ xuất hiện ở đây.</p>
+      <a class="btn btn-primary" th:href="@{/employer/jobs/new}">Đăng tin để nhận hồ sơ</a>
+    </div>
+    <p class="caption" style="margin-top:12px">Trạng thái cập nhật trực tiếp vào database và hiển thị ngay cho ứng viên.</p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Đánh giá ứng viên — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('candidates')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main><div class="wrap wrap--narrow" style="padding-bottom:50px">
+  <div class="crumbs"><a th:href="@{/employer/candidates}">Ứng viên</a><span class="sep">/</span><span>Scorecard</span></div>
+  <h1 style="margin-top:10px">Đánh giá ứng viên</h1>
+  <p class="desc"><b th:text="${candidateName}">Ứng viên</b> · <span th:text="${jobTitle}">Vị trí</span></p>
+  <div class="grid-2" style="margin-top:18px;gap:18px">
+    <form class="panel" th:action="@{/employer/applications/{id}/evaluation(id=${applicationId})}" th:object="${evaluation}" method="post" autocomplete="off">
+      <div class="panel-head"><h3>Scorecard của tôi</h3><span class="badge badge--info">0–10 điểm · tối đa 2 chữ số thập phân</span></div>
+      <div class="panel-body">
+        <input type="hidden" th:field="*{version}">
+        <div class="field" style="margin-bottom:14px" th:classappend="${#fields.hasErrors('interviewId')} ? ' field--error'">
+          <label class="field-label" for="interviewId">Interview Round <b>*</b></label>
+          <select id="interviewId" class="select" th:field="*{interviewId}" onchange="window.location.href = this.form.action + '?roundId=' + encodeURIComponent(this.value)">
+            <option th:each="r : ${rounds}" th:value="${r.id}" th:text="${r.displayTitle + ' · ' + r.scheduledText}"></option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('interviewId')}" th:errors="*{interviewId}"></span>
+          <span class="field-hint">Mỗi interviewer có tối đa một scorecard cho từng vòng.</span>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span class="field-label">Kỹ năng <b>*</b></span><input class="input score-input" type="number" min="0" max="10" step="0.01" inputmode="decimal" autocomplete="off" required th:field="*{skillScore}" aria-describedby="skillScoreError"><span id="skillScoreError" class="field-error" th:if="${#fields.hasErrors('skillScore')}" th:errors="*{skillScore}"></span></label>
+          <label class="field"><span class="field-label">Kinh nghiệm <b>*</b></span><input class="input score-input" type="number" min="0" max="10" step="0.01" inputmode="decimal" autocomplete="off" required th:field="*{experienceScore}" aria-describedby="experienceScoreError"><span id="experienceScoreError" class="field-error" th:if="${#fields.hasErrors('experienceScore')}" th:errors="*{experienceScore}"></span></label>
+          <label class="field"><span class="field-label">Kỹ thuật <b>*</b></span><input class="input score-input" type="number" min="0" max="10" step="0.01" inputmode="decimal" autocomplete="off" required th:field="*{technicalScore}" aria-describedby="technicalScoreError"><span id="technicalScoreError" class="field-error" th:if="${#fields.hasErrors('technicalScore')}" th:errors="*{technicalScore}"></span></label>
+          <label class="field"><span class="field-label">Phỏng vấn <b>*</b></span><input class="input score-input" type="number" min="0" max="10" step="0.01" inputmode="decimal" autocomplete="off" required th:field="*{interviewScore}" aria-describedby="interviewScoreError"><span id="interviewScoreError" class="field-error" th:if="${#fields.hasErrors('interviewScore')}" th:errors="*{interviewScore}"></span></label>
+          <label class="field"><span class="field-label">Culture fit <b>*</b></span><input class="input score-input" type="number" min="0" max="10" step="0.01" inputmode="decimal" autocomplete="off" required th:field="*{cultureFitScore}" aria-describedby="cultureFitScoreError"><span id="cultureFitScoreError" class="field-error" th:if="${#fields.hasErrors('cultureFitScore')}" th:errors="*{cultureFitScore}"></span></label>
+          <label class="field"><span class="field-label">Đề xuất tuyển dụng <b>*</b></span><select class="select" th:field="*{recommendation}" required><option value="">— Chọn đề xuất —</option><option th:each="r : ${recommendations}" th:value="${r}" th:text="${r.label}">Hire</option></select><span class="field-error" th:if="${#fields.hasErrors('recommendation')}" th:errors="*{recommendation}"></span></label>
+        </div>
+        <div class="field" style="margin-top:14px"><label class="field-label" for="comments">Nhận xét</label><textarea id="comments" class="textarea" rows="6" maxlength="2000" th:field="*{comments}" placeholder="Điểm mạnh, điểm cần bổ sung, điều kiện tuyển…"></textarea><span class="field-error" th:if="${#fields.hasErrors('comments')}" th:errors="*{comments}"></span></div>
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:16px"><span class="small text-muted">Overall = trung bình 5 tiêu chí.</span><button class="btn btn-primary" type="submit">Lưu scorecard</button></div>
+      </div>
+    </form>
+    <section class="panel">
+      <div class="panel-head"><h3>Tổng hợp</h3><strong th:text="${averageScore > 0 ? #numbers.formatDecimal(averageScore, 1, 2) + '/10' : 'Chưa có'}">Chưa có</strong></div>
+      <div class="panel-body">
+        <div class="small text-muted" th:if="${#lists.isEmpty(evaluations)}">Chưa có đánh giá nào từ thành viên tuyển dụng.</div>
+        <div th:each="e : ${evaluations}" style="padding:12px 0;border-bottom:1px solid var(--hairline)">
+          <div class="row row--between"><b th:text="${e.evaluator.fullName}">Evaluator</b><span class="badge badge--ok" th:text="${e.overallScore + '/10'}">8/10</span></div>
+          <div class="small text-muted" style="margin-top:5px"><span th:if="${e.interview != null}" th:text="${e.interview.displayTitle + ' · ' + e.interview.scheduledText + ' · '}">Vòng</span>Kỹ năng <b th:text="${e.skillScore.stripTrailingZeros().toPlainString()}">8</b> · Kinh nghiệm <b th:text="${e.experienceScore.stripTrailingZeros().toPlainString()}">8</b> · Kỹ thuật <b th:text="${e.technicalScore.stripTrailingZeros().toPlainString()}">8</b> · Phỏng vấn <b th:text="${e.interviewScore.stripTrailingZeros().toPlainString()}">8</b> · Culture fit <b th:text="${e.cultureFitScore.stripTrailingZeros().toPlainString()}">8</b> · <span th:text="${e.recommendation != null ? e.recommendation.label : 'Chưa có đề xuất'}">Hire</span></div>
+          <div class="small" style="margin-top:6px;white-space:pre-line" th:if="${e.comments != null}" th:text="${e.comments}">Nhận xét</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div></main>
+<footer th:replace="~{fragments/footer :: footer}"></footer><th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body></html>

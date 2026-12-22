@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Lên lịch phỏng vấn — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('candidates')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap wrap--narrow page-head interview-page-head">
+    <div class="crumbs"><a th:href="@{/employer/candidates}">Ứng viên</a><span class="sep">/</span><span>Phỏng vấn</span></div>
+    <h1 th:text="${interview != null ? 'Cập nhật phỏng vấn' : 'Lên lịch phỏng vấn'}">Lên lịch phỏng vấn</h1>
+    <p class="desc">Ứng viên <b th:text="${candidateName}">—</b> · <span th:text="${jobTitle}">—</span></p>
+  </div>
+
+  <div class="wrap wrap--narrow interview-page" style="padding-bottom:50px">
+    <div class="notice" style="margin-bottom:16px" th:if="${reschedule != null and reschedule}">Lịch phỏng vấn trước đã kết thúc. Bạn đang đặt một lịch mới cho ứng viên này.</div>
+    <section class="panel" style="margin-bottom:16px" th:if="${interview != null and interview.rescheduleRequestedAt != null}">
+      <div class="panel-body">
+        <div class="notice notice--warn">Ứng viên đề nghị đổi lịch sang <b th:text="${#temporals.format(interview.requestedScheduledAt, 'dd/MM/yyyy HH:mm')}">—</b>. Lý do: <span th:text="${interview.rescheduleReason}">—</span></div>
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <form th:action="@{/employer/interviews/{id}/reschedule/accept(id=${interview.id})}" method="post">
+            <input type="hidden" name="version" th:value="${interview.version}">
+            <button class="btn btn-primary btn-sm" type="submit">Đồng ý đổi lịch</button>
+          </form>
+          <form th:action="@{/employer/interviews/{id}/reschedule/reject(id=${interview.id})}" method="post" style="display:flex;gap:6px;flex-wrap:wrap">
+            <input type="hidden" name="version" th:value="${interview.version}">
+            <input class="input" name="reason" maxlength="500" placeholder="Lý do giữ nguyên lịch (không bắt buộc)" style="min-height:34px">
+            <button class="btn btn-ghost btn-sm" type="submit">Giữ lịch cũ</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section class="interview-job-meta panel">
+      <div class="interview-job-meta__title">
+        <div class="mono micro text-muted">THÔNG TIN TIN TUYỂN DỤNG</div>
+        <h2 th:text="${jobTitle}">Tin tuyển dụng</h2>
+      </div>
+      <div class="interview-job-meta__dates">
+        <div class="interview-date-item">
+          <span class="field-label">Ngày mở tin</span>
+          <strong th:text="${jobOpenDateText}">—</strong>
+        </div>
+        <div class="interview-date-item">
+          <span class="field-label">Ngày hết hạn nhận hồ sơ</span>
+          <strong th:text="${jobDeadlineText}">—</strong>
+        </div>
+      </div>
+      <p class="small text-muted interview-job-meta__note" th:text="${jobDeadlineInfo + '. Hạn này là hạn nhận đơn; các hồ sơ đã nộp vẫn có thể được phỏng vấn sau ngày hết hạn.'}">Hạn nhận hồ sơ; các hồ sơ đã nộp vẫn có thể được phỏng vấn sau ngày hết hạn.</p>
+    </section>
+
+    <form class="panel" th:action="${interviewFormAction}" method="post" id="interviewForm" novalidate>
+      <input type="hidden" name="version" th:if="${interview != null}" th:value="${interview.version}">
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="field" th:classappend="${fieldErrors.containsKey('roundTitle')} ? ' field--error'">
+            <label class="field-label" for="roundTitle">Tên vòng phỏng vấn</label>
+            <input id="roundTitle" class="input" name="roundTitle" maxlength="120" placeholder="Ví dụ: Vòng kỹ thuật ReactJS" th:value="${formRoundTitle}">
+            <span class="field-error" th:if="${fieldErrors.containsKey('roundTitle')}" th:text="${fieldErrors.get('roundTitle')}">Lỗi tên vòng</span>
+            <span class="field-hint">Bỏ trống để hệ thống tự đặt Vòng 1, Vòng 2…</span>
+          </div>
+          <div class="field" th:classappend="${fieldErrors.containsKey('scheduledAt')} ? ' field--error'">
+            <label class="field-label" for="scheduledAt">Thời gian <span class="text-danger">*</span></label>
+            <input id="scheduledAt" class="input" name="scheduledAt" type="datetime-local" required
+                   th:attr="min=${scheduledAtMinValue}" th:value="${formScheduledAt}" data-validate
+                   th:data-original-scheduled-at="${originalScheduledAtValue}">
+            <span class="field-error" th:if="${fieldErrors.containsKey('scheduledAt')}" th:text="${fieldErrors.get('scheduledAt')}">Lỗi thời gian</span>
+            <span class="field-hint" th:if="${interview == null}">Thời gian phải cách hiện tại ít nhất 3 giờ để ứng viên, nhà tuyển dụng và người phỏng vấn có thời gian chuẩn bị.</span>
+            <span class="field-hint" th:unless="${interview == null}">Khi đổi giờ phỏng vấn, thời gian mới phải cách hiện tại ít nhất 3 giờ. Có thể giữ nguyên giờ cũ khi chỉ sửa nội dung khác.</span>
+          </div>
+          <div class="field" th:classappend="${fieldErrors.containsKey('durationMinutes')} ? ' field--error'">
+            <label class="field-label" for="durationMinutes">Thời lượng <span class="text-danger">*</span></label>
+            <select id="durationMinutes" class="select" name="durationMinutes" required>
+              <option value="30" th:selected="${formDurationMinutes == 30}">30 phút</option>
+              <option value="45" th:selected="${formDurationMinutes == 45}">45 phút</option>
+              <option value="60" th:selected="${formDurationMinutes == 60}">60 phút</option>
+              <option value="90" th:selected="${formDurationMinutes == 90}">90 phút</option>
+              <option value="120" th:selected="${formDurationMinutes == 120}">120 phút</option>
+            </select>
+            <span class="field-error" th:if="${fieldErrors.containsKey('durationMinutes')}" th:text="${fieldErrors.get('durationMinutes')}">Lỗi thời lượng</span>
+            <span class="field-hint">Hệ thống không cho một interviewer có hai lịch chồng thời gian.</span>
+          </div>
+          <div class="field" th:classappend="${fieldErrors.containsKey('interviewerUserId')} ? ' field--error'">
+            <label class="field-label" for="interviewerUserId">Người phỏng vấn <span class="text-danger">*</span></label>
+            <select id="interviewerUserId" class="select" name="interviewerUserId" required data-validate>
+              <option value="">-- Chọn người phỏng vấn --</option>
+              <option th:each="u : ${interviewers}" th:value="${u.id}"
+                      th:selected="${formInterviewerUserId != null && formInterviewerUserId == u.id}"
+                      th:text="${u.fullName + ' · ' + u.companyMemberRoleLabel}">Người phỏng vấn</option>
+            </select>
+            <span class="field-error" th:if="${fieldErrors.containsKey('interviewerUserId')}" th:text="${fieldErrors.get('interviewerUserId')}">Lỗi người phỏng vấn</span>
+            <span class="field-hint">Chỉ hiển thị thành viên đang hoạt động thuộc công ty và có quyền phỏng vấn.</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:2px" th:classappend="${fieldErrors.containsKey('locationType')} ? ' field--error'">
+          <label class="field-label" for="locationType">Hình thức phỏng vấn <span class="text-danger">*</span></label>
+          <select id="locationType" class="select" name="locationType" required data-validate>
+            <option value="">-- Chọn hình thức --</option>
+            <option value="OFFICE" th:selected="${formLocationType == 'OFFICE'}">Văn phòng</option>
+            <option value="ONLINE" th:selected="${formLocationType == 'ONLINE'}">Online</option>
+          </select>
+          <span class="field-error" th:if="${fieldErrors.containsKey('locationType')}" th:text="${fieldErrors.get('locationType')}">Lỗi hình thức</span>
+        </div>
+
+        <div id="officeFields" class="field" style="margin-top:16px" th:classappend="${fieldErrors.containsKey('officeAddress')} ? ' field--error'">
+          <label class="field-label" for="officeAddress">Địa chỉ văn phòng <span class="text-danger">*</span></label>
+          <input id="officeAddress" class="input" name="officeAddress" maxlength="250" placeholder="Ví dụ: Tầng 8, 123 Nguyễn Huệ, Quận 1, TP.HCM" th:value="${formOfficeAddress}" data-validate>
+          <span class="field-error" th:if="${fieldErrors.containsKey('officeAddress')}" th:text="${fieldErrors.get('officeAddress')}">Lỗi địa chỉ</span>
+        </div>
+
+        <div id="onlineFields" style="margin-top:16px">
+          <div class="form-grid">
+            <div class="field" th:classappend="${fieldErrors.containsKey('meetingType')} ? ' field--error'">
+              <label class="field-label" for="meetingType">Nền tảng họp <span class="text-danger">*</span></label>
+              <select id="meetingType" class="select" name="meetingType" data-validate>
+                <option value="">-- Chọn nền tảng --</option>
+                <option value="GOOGLE_MEET" th:selected="${formMeetingType == 'GOOGLE_MEET'}">Google Meet</option>
+                <option value="ZOOM" th:selected="${formMeetingType == 'ZOOM'}">Zoom</option>
+              </select>
+              <span class="field-error" th:if="${fieldErrors.containsKey('meetingType')}" th:text="${fieldErrors.get('meetingType')}">Lỗi nền tảng</span>
+            </div>
+            <div class="field" th:classappend="${fieldErrors.containsKey('meetingUrl')} ? ' field--error'">
+              <label class="field-label" for="meetingUrl">Link họp trực tuyến <span class="text-danger">*</span></label>
+              <input id="meetingUrl" class="input" name="meetingUrl" type="url" maxlength="500" inputmode="url" placeholder="https://meet.google.com/… hoặc https://us06web.zoom.us/j/…" th:value="${formMeetingUrl}" data-validate>
+              <span class="field-error" th:if="${fieldErrors.containsKey('meetingUrl')}" th:text="${fieldErrors.get('meetingUrl')}">Lỗi link họp</span>
+              <span class="field-hint">Google Meet: meet.google.com/... · Zoom: zoom.us/j/... hoặc tên phòng /my/...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" th:classappend="${fieldErrors.containsKey('note')} ? ' field--error'" style="margin-top:16px">
+          <label class="field-label" for="note">Ghi chú</label>
+          <textarea id="note" class="textarea" name="note" maxlength="2000" rows="5" placeholder="Nội dung cần ứng viên chuẩn bị…" th:text="${formNote}" data-validate></textarea>
+          <span class="field-error" th:if="${fieldErrors.containsKey('note')}" th:text="${fieldErrors.get('note')}">Lỗi ghi chú</span>
+          <span class="field-hint">Tối đa 2000 ký tự. Có thể ghi yêu cầu chuẩn bị, tài liệu cần mang theo hoặc nội dung vòng phỏng vấn.</span>
+        </div>
+
+        <div class="field" th:classappend="${fieldErrors.containsKey('status')} ? ' field--error'" style="margin-top:16px" th:if="${interview != null}">
+          <label class="field-label" for="status">Trạng thái phỏng vấn</label>
+          <select id="status" class="select" name="status" data-validate>
+            <option th:each="st : ${statuses}" th:value="${st.name()}" th:text="${st.label}" th:selected="${formStatus == st.name()}"></option>
+          </select>
+          <span class="field-error" th:if="${fieldErrors.containsKey('status')}" th:text="${fieldErrors.get('status')}">Lỗi trạng thái</span>
+          <span class="field-hint">Ứng viên tự xác nhận hoặc từ chối lịch. Nhà tuyển dụng xử lý hoàn thành, huỷ hoặc không tham dự.</span>
+        </div>
+
+        <div class="field" th:classappend="${fieldErrors.containsKey('result')} ? ' field--error'" style="margin-top:16px" th:if="${interview != null}">
+          <label class="field-label" for="result">Kết quả / lý do</label>
+          <textarea id="result" class="textarea" name="result" maxlength="1000" rows="4" placeholder="Ví dụ: Đạt vòng 1; hoặc lý do huỷ / không tham dự…" th:text="${formResult}" data-validate></textarea>
+          <span class="field-error" th:if="${fieldErrors.containsKey('result')}" th:text="${fieldErrors.get('result')}">Lỗi kết quả / lý do</span>
+          <span class="field-hint">Bắt buộc khi đánh dấu Hoàn thành, Huỷ hoặc Không tham dự.</span>
+        </div>
+
+        <div class="row" style="margin-top:20px;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <span class="small text-muted">Mỗi ô sẽ báo lỗi ngay khi bạn rời khỏi ô; chỉ khi mọi ô hợp lệ biểu mẫu mới được gửi.</span>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-primary" type="submit" th:text="${interview != null ? 'Lưu cập nhật' : 'Lên lịch & chuyển sang Phỏng vấn'}">Lên lịch & chuyển sang Phỏng vấn</button>
+            <a class="btn btn-ghost" th:href="@{/employer/candidates}">Huỷ</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<dialog id="employerInterviewRescheduleInfoDialog" class="modal candidate-interview-dialog" aria-labelledby="employerInterviewRescheduleInfoTitle">
+  <div class="modal-head">
+    <div>
+      <div class="mono micro text-muted">LƯU Ý ĐỔI LỊCH</div>
+      <h3 id="employerInterviewRescheduleInfoTitle">Lưu ý khi đặt hoặc đổi lịch</h3>
+    </div>
+    <button class="modal-close" type="button" data-employer-interview-info-close aria-label="Đóng">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="notice notice--warn" style="margin-bottom:0">
+      Khi đặt hoặc đổi <strong>giờ bắt đầu</strong> phỏng vấn, thời gian mới phải cách thời điểm hiện tại ít nhất <strong>3 giờ</strong>.
+      Điều này áp dụng cho cả người của công ty lên lịch và khi chỉnh lịch để ứng viên, nhà tuyển dụng và interviewer có đủ thời gian nhận thông báo và chuẩn bị.
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" type="button" data-employer-interview-info-close>Đã hiểu</button>
+  </div>
+</dialog>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer><th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body></html>

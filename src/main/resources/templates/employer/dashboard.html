@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Tổng quan nhà tuyển dụng — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('dashboard')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="notice notice--warn" style="margin-top:16px" th:if="${currentUser != null and currentUser.company != null and !currentUser.company.verified}">
+      <span>Doanh nghiệp của bạn đang chờ quản trị viên xác minh — thao tác đăng tin sẽ khả dụng sau khi được xác minh.</span>
+    </div>
+    <th:block th:if="${interviewerDashboard}">
+      <div class="dash-head">
+        <div><div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Khu vực Interviewer</span></div><h1 style="margin-top:10px">Công việc phỏng vấn của tôi</h1><p class="desc">Theo dõi lịch được giao và hoàn tất scorecard của chính bạn.</p></div>
+        <a class="btn btn-primary" th:href="@{/employer/my-interviews}">Phỏng vấn của tôi</a>
+      </div>
+      <div class="stat-grid">
+        <div class="card stat-card"><div class="label">Phỏng vấn hôm nay</div><div class="value" th:text="${todayInterviewCount}">0</div></div>
+        <div class="card stat-card"><div class="label">Lịch sắp tới</div><div class="value" th:text="${upcomingInterviewCount}">0</div></div>
+        <div class="card stat-card"><div class="label">Chờ đánh giá</div><div class="value" th:text="${pendingEvaluationCount}">0</div></div>
+        <div class="card stat-card"><div class="label">Đã đánh giá</div><div class="value" th:text="${evaluatedInterviewCount}">0</div></div>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><h3>Ưu tiên của bạn</h3><a class="btn-link small" th:href="@{/employer/my-interviews}">Mở toàn bộ workspace</a></div>
+        <div class="panel-body stack">
+          <div class="notice"><span>Bạn đang được giao làm việc với <b th:text="${assignedCandidateCount}">0</b> ứng viên.</span></div>
+          <div class="notice notice--warn" th:if="${pendingEvaluationCount > 0}"><span>Còn <b th:text="${pendingEvaluationCount}">0</b> vòng đã hoàn thành cần gửi scorecard.</span></div>
+          <div class="notice" th:if="${pendingEvaluationCount == 0}"><span>Bạn không có scorecard tồn đọng.</span></div>
+        </div>
+      </section>
+    </th:block>
+
+    <th:block th:unless="${interviewerDashboard}">
+    <div class="dash-head">
+      <div>
+        <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Khu vực nhà tuyển dụng</span></div>
+        <h1 style="margin-top:10px">Bảng điều khiển tuyển dụng</h1>
+        <p class="desc">Công ty: <b th:text="${currentUser.company != null ? currentUser.company.name : 'chưa gắn công ty'}">—</b> — theo dõi tin đăng, xử lý hồ sơ ứng viên.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-ghost" th:if="${canViewCandidates}" th:href="@{/employer/candidates}">Xem ứng viên</a>
+        <a class="btn btn-ghost" th:if="${canViewAnalytics}" th:href="@{/employer/analytics}">Báo cáo tuyển dụng</a>
+        <a class="btn btn-primary" th:if="${canRecruit}" th:href="@{/employer/jobs/new}">Đăng tin mới</a>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat-card"><div class="label">Tin đang hiển thị</div><div class="value" th:text="${activeCount}">0</div></div>
+      <div class="card stat-card"><div class="label">Tổng hồ sơ nhận được</div><div class="value" th:text="${candidateCount}">0</div></div>
+      <div class="card stat-card"><div class="label">Cần bạn xử lý</div><div class="value" th:text="${newCount}">0</div></div>
+      <div class="card stat-card"><div class="label">Lượt xem tin (tổng)</div><div class="value" th:text="${#numbers.formatInteger(totalViews, 1, 'POINT')}">0</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head"><h3>Ứng viên mới nhất</h3><a class="btn-link small" th:href="@{/employer/candidates}">Quản lý tất cả</a></div>
+          <div class="panel-body panel-body--flush">
+            <ul class="app-mini">
+              <li th:each="a : ${recentApplications}">
+                <div>
+                  <div class="m-title"><a th:href="@{/employer/candidates(jobId=${a.job.id})} + ${'#cvModal-' + a.id}" th:text="${a.snapshotName != null ? a.snapshotName : a.candidate.fullName}">Ứng viên</a></div>
+                  <div class="m-sub"><span th:text="${a.snapshotTitle != null ? a.snapshotTitle : 'Ứng viên'}">Vị trí</span> · <a th:href="@{/employer/jobs/{id}/edit(id=${a.job.id})}" th:text="${a.job.title}">Tin</a></div>
+                </div>
+                <span class="badge" th:classappend="${a.statusCss}"><span class="dot"></span><span th:text="${a.statusLabel}">Trạng thái</span></span>
+              </li>
+            </ul>
+            <div class="empty empty--inline" th:if="${#lists.isEmpty(recentApplications)}">
+              <h3>Chưa có hồ sơ nào</h3>
+              <p>Hồ sơ mới sẽ xuất hiện ở đây ngay khi ứng viên nộp đơn.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>Tin cần để mắt</h3><a class="btn-link small" th:href="@{/employer/jobs}">Mở quản lý tin</a></div>
+          <div class="panel-body panel-body--flush">
+            <ul class="app-mini">
+              <li th:each="j : ${focusJobs}">
+                <div>
+                  <div class="m-title"><a th:href="@{/employer/jobs/{id}/edit(id=${j.id})}" th:text="${j.title}">Tin</a></div>
+                  <div class="m-sub">Hạn nộp <span th:text="${j.deadlineText}">—</span> · <span th:text="${j.views}">0</span> lượt xem</div>
+                </div>
+                <span class="badge" th:classappend="${j.status.cssClass}"><span class="dot"></span><span th:text="${j.status.label}">Trạng thái</span></span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel" style="margin-bottom:24px">
+          <div class="panel-head"><h3>Quy trình duyệt tin</h3></div>
+          <div class="panel-body stack">
+            <div class="notice"><span>Mỗi tin mới được quản trị viên kiểm duyệt trước khi hiển thị công khai.</span></div>
+            <div class="notice" th:if="${pendingCount > 0}">
+              <span>Bạn đang có <b th:text="${pendingCount}">0</b> tin chờ duyệt. Kết quả sẽ hiển thị ngay tại trang Quản lý tin.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h3>Gợi ý cải thiện tin đăng</h3></div>
+          <div class="panel-body">
+            <ul class="app-mini">
+              <li><span class="small">Ghi khoảng lương cụ thể để nhận nhiều hồ sơ hơn</span><span class="chip chip--yellow">Nên làm</span></li>
+              <li><span class="small">Chủ động phản hồi các ứng viên đang chờ xử lý</span></li>
+              <li><span class="small">Bổ sung ảnh văn phòng cho trang công ty</span><span class="chip chip--yellow">Nên thêm</span></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+    </th:block>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

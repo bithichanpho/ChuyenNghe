@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Bắt đầu hồ sơ — Chuyện Nghề')}" ></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap" style="max-width:980px;padding-top:48px;padding-bottom:48px">
+    <div class="card card--pad" style="margin-bottom:22px">
+      <div class="section-label">Bước đầu tiên</div>
+      <h1 style="margin:8px 0 10px">Hoàn thiện hồ sơ của bạn</h1>
+      <p class="desc" style="max-width:760px">Bạn có thể hoàn thiện ngay để sẵn sàng ứng tuyển, hoặc bỏ qua và quay lại bất cứ lúc nào. Khi dùng <b>hồ sơ trên website</b> để ứng tuyển, hệ thống yêu cầu hồ sơ đạt <b>100%</b>.</p>
+      <div class="row" style="gap:10px;margin-top:14px">
+        <a class="btn btn-ghost" th:href="@{/candidate/dashboard}">Xem dashboard</a>
+        <form th:action="@{/candidate/onboarding/skip}" method="post">
+          <button class="btn btn-ghost" type="submit">Bỏ qua lúc này</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="cv-grid">
+      <form th:action="@{/candidate/profile}" method="post" th:object="${form}">
+        <section class="panel" style="margin-bottom:18px">
+          <div class="panel-head"><h3>Hồ sơ cơ bản</h3></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label class="field-label">Họ và tên</label><input class="input" th:value="${currentUser.fullName}" disabled></div>
+              <div class="field"><label class="field-label">Email</label><input class="input" th:value="${currentUser.email}" disabled></div>
+              <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'field--error'"><label class="field-label" for="title">Chức danh / vị trí mong muốn</label><input class="input" id="title" maxlength="150" th:field="*{title}" placeholder="Ví dụ: Data Engineer"><div class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Lỗi</div></div>
+              <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'field--error'"><label class="field-label" for="phone">Số điện thoại</label><input class="input" id="phone" type="tel" inputmode="tel" maxlength="30" th:field="*{phone}" placeholder="0912 345 678"><div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi</div></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('skills')} ? 'field--error'"><label class="field-label" for="skills">Kỹ năng</label><input class="input" id="skills" maxlength="500" th:field="*{skills}" placeholder="Java, SQL, Python, Spring Boot"><div class="field-error" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}">Lỗi</div></div>
+          </div>
+        </section>
+        <section class="panel" style="margin-bottom:18px">
+          <div class="panel-head"><h3>Giới thiệu, kinh nghiệm, học vấn</h3></div>
+          <div class="panel-body">
+            <div class="field" th:classappend="${#fields.hasErrors('summary')} ? 'field--error'"><label class="field-label" for="summary">Giới thiệu bản thân</label><textarea class="textarea" id="summary" maxlength="2000" th:field="*{summary}" placeholder="Điểm mạnh, định hướng, điều bạn muốn tìm ở công việc..."></textarea><div class="field-error" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('experience')} ? 'field--error'"><label class="field-label" for="experience">Kinh nghiệm làm việc</label><textarea class="textarea" id="experience" maxlength="4000" th:field="*{experience}" placeholder="2024–nay · ..."></textarea><div class="field-error" th:if="${#fields.hasErrors('experience')}" th:errors="*{experience}">Lỗi</div></div>
+            <div class="field" th:classappend="${#fields.hasErrors('education')} ? 'field--error'"><label class="field-label" for="education">Học vấn</label><textarea class="textarea" id="education" maxlength="2000" th:field="*{education}" placeholder="2024–nay · Đại học ..."></textarea><div class="field-error" th:if="${#fields.hasErrors('education')}" th:errors="*{education}">Lỗi</div></div>
+          </div>
+        </section>
+        <button class="btn btn-primary" type="submit">Lưu và hoàn thiện hồ sơ</button>
+      </form>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head"><h3>Tiến độ hiện tại</h3><b th:text="${profile.completionPercent} + '%'">0%</b></div>
+          <div class="panel-body">
+            <div class="progress"><span th:style="'width:' + ${profile.completionPercent} + '%'" ></span></div>
+            <div class="notice notice--warn" style="margin-top:14px" th:if="${!#lists.isEmpty(missingFields)}">
+              <div><b>Còn thiếu:</b></div>
+              <ul style="margin:8px 0 0 18px"><li th:each="m : ${missingFields}" th:text="${m}">—</li></ul>
+            </div>
+            <div class="notice notice--ok" style="margin-top:14px" th:if="${#lists.isEmpty(missingFields)}">Hồ sơ đã đầy đủ và sẵn sàng dùng khi ứng tuyển.</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,18 @@
+app:
+  environment: ${APP_ENVIRONMENT:production}
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+  thymeleaf:
+    cache: true
+
+logging:
+  level:
+    vn.chuyennghe: info
+    org.hibernate.SQL: warn
+
+chuyennghe:
+  seed:
+    enabled: false

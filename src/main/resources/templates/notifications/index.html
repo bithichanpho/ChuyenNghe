@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Thông báo — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+<main>
+  <div class="wrap page-head">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Thông báo</span></div>
+    <div class="row row--between" style="gap:16px">
+      <div><h1>Thông báo</h1><p class="desc">Các thay đổi quan trọng về đơn ứng tuyển, phỏng vấn, offer, tin tuyển dụng và tài khoản.</p></div>
+      <form th:action="@{/notifications/read-all}" method="post">
+        <button class="btn btn-ghost" type="submit">Đánh dấu đã đọc</button>
+      </form>
+    </div>
+  </div>
+  <section class="section section--tight">
+    <div class="wrap">
+      <div class="stack" th:if="${!#lists.isEmpty(notifications)}">
+        <div class="card card--pad" th:each="n : ${notifications}" th:classappend="${n.read} ? '' : 'notice--unread'">
+          <div class="row row--between" style="gap:14px;align-items:flex-start">
+            <div>
+              <div class="mono micro text-muted" th:text="${n.createdAt}">—</div>
+              <h3 style="margin:5px 0" th:text="${n.title}">Thông báo</h3>
+              <p class="text-muted" th:text="${n.message}">Nội dung</p>
+              <a class="btn-link" th:if="${n.link != null}" th:href="${n.link}">Mở nội dung →</a>
+            </div>
+            <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post">
+              <button class="btn btn-ghost btn-sm" type="submit">Đã đọc</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="empty" th:if="${#lists.isEmpty(notifications)}">
+        <h3>Chưa có thông báo</h3><p>Khi có thay đổi quan trọng, thông báo sẽ xuất hiện tại đây.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

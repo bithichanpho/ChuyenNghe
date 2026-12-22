@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Chính sách quyền riêng tư — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<main>
+  <article class="wrap page-head" style="max-width:860px;padding-bottom:48px">
+    <div class="crumbs"><a th:href="@{/}">Trang chủ</a><span class="sep">/</span><span>Chính sách quyền riêng tư</span></div>
+    <h1>Chính sách quyền riêng tư</h1>
+    <p class="desc">Chính sách này giải thích những nhóm dữ liệu Chuyện Nghề xử lý, mục đích sử dụng và phạm vi người có thể truy cập dữ liệu trong quá trình tìm việc và tuyển dụng.</p>
+
+    <div class="panel" style="margin:22px 0">
+      <div class="panel-body">
+        <p><b>Phiên bản:</b> <span th:text="${legalVersion}">2026-10-04.1</span> · <b>Có hiệu lực từ:</b> 01/10/2026.</p>
+        <p class="small text-muted" style="margin-top:8px">Chuyện Nghề chỉ xử lý dữ liệu trong phạm vi cần thiết cho chức năng, bảo mật, hỗ trợ và vận hành nền tảng tuyển dụng.</p>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Phạm vi áp dụng</h2>
+      <p>Chính sách áp dụng với khách truy cập, ứng viên, nhà tuyển dụng, thành viên công ty, Interviewer và quản trị viên sử dụng Chuyện Nghề. Mức dữ liệu được xử lý phụ thuộc vai trò và chức năng mà người dùng sử dụng.</p>
+    </section>
+
+    <section>
+      <h2>2. Dữ liệu tài khoản</h2>
+      <p>Chuyện Nghề xử lý các thông tin như họ tên, email, số điện thoại khi được cung cấp, vai trò, trạng thái tài khoản, trạng thái xác minh email, tư cách thành viên công ty và thời điểm chấp thuận văn bản pháp lý. Các thông tin này dùng để nhận diện tài khoản, kiểm soát quyền truy cập, liên hệ và hỗ trợ vận hành.</p>
+      <p>Thông tin xác thực và dữ liệu bảo mật nội bộ không được hiển thị công khai. Người dùng không nên chia sẻ mật khẩu hoặc thông tin đăng nhập cho bất kỳ bên nào.</p>
+    </section>
+
+    <section>
+      <h2>3. Dữ liệu của ứng viên</h2>
+      <p>Dữ liệu ứng viên có thể gồm hồ sơ cá nhân và nghề nghiệp, chức danh mong muốn, phần giới thiệu, kỹ năng, học vấn, kinh nghiệm, số điện thoại, CV tải lên hoặc hồ sơ CV trực tuyến.</p>
+      <p>Khi ứng tuyển, hệ thống xử lý Job và Application tương ứng, nội dung giới thiệu, nguồn hồ sơ, thời điểm nộp, trạng thái xử lý và snapshot thông tin tại thời điểm nộp. Dữ liệu tiếp theo có thể gồm lịch Interview, phản hồi lịch, Scorecard trong phạm vi tuyển dụng và Offer gắn với Application.</p>
+    </section>
+
+    <section>
+      <h2>4. Dữ liệu của nhà tuyển dụng và công ty</h2>
+      <p>Dữ liệu có thể gồm thông tin công ty, chủ sở hữu, thành viên, vai trò trong công ty, trạng thái xác minh, tin tuyển dụng, tiêu chí tuyển dụng, hoạt động xử lý Application, lịch phỏng vấn, đánh giá và Offer.</p>
+      <p>Thông tin công ty và tin đang được phép hiển thị có thể xuất hiện trên các trang công khai. Dữ liệu quản trị nội bộ, hồ sơ ứng viên và hoạt động tuyển dụng chỉ hiển thị cho tài khoản có quyền phù hợp.</p>
+    </section>
+
+    <section>
+      <h2>5. Dữ liệu hệ thống và vận hành</h2>
+      <p>Hệ thống có thể ghi nhận notification, audit log, loại thao tác, đối tượng bị tác động, trạng thái trước và sau, lý do nghiệp vụ, cùng thời gian tạo hoặc cập nhật bản ghi. Dữ liệu cần thiết cho bảo mật và vận hành có thể bao gồm thông tin phiên đăng nhập, yêu cầu web, kết quả xác minh và sự kiện liên quan đến an toàn tài khoản.</p>
+      <p>Các dữ liệu này được dùng để cung cấp thông báo, điều tra sự cố, ngăn truy cập trái phép, duy trì tính nhất quán và chứng minh lịch sử thao tác khi cần.</p>
+    </section>
+
+    <section>
+      <h2>6. Mục đích thu thập và sử dụng</h2>
+      <p>Chuyện Nghề sử dụng dữ liệu để tạo và xác minh tài khoản; cung cấp hồ sơ và CV; hiển thị việc làm; tiếp nhận và theo dõi Application; tổ chức Interview; lưu Scorecard; gửi, theo dõi và phản hồi Offer; quản lý công ty, thành viên và tin tuyển dụng.</p>
+      <p>Dữ liệu cũng được sử dụng để gửi notification hoặc email nghiệp vụ, hỗ trợ người dùng, kiểm duyệt nội dung, đo lường hoạt động tuyển dụng trong phạm vi chức năng hiện có, bảo vệ hệ thống và tuân thủ yêu cầu vận hành hoặc pháp luật áp dụng.</p>
+    </section>
+
+    <section>
+      <h2>7. Dữ liệu được chia sẻ cho ai</h2>
+      <p>Thông tin công khai được chia sẻ với khách truy cập theo thiết kế của trang. Dữ liệu tài khoản và tuyển dụng không được mặc nhiên công khai; hệ thống áp dụng quyền theo vai trò và mối quan hệ với Company, Job, Application hoặc Interview.</p>
+      <ul>
+        <li>Ứng viên xem và quản lý dữ liệu của chính mình.</li>
+        <li>Owner hoặc Recruiter xem Application thuộc Job của công ty mình khi có quyền tuyển dụng.</li>
+        <li>Interviewer chỉ xem Interview và Candidate/Application được phân công theo business rule hiện hành.</li>
+        <li>Quản trị viên truy cập dữ liệu cần thiết cho moderation, quản lý tài khoản, kiểm duyệt Job, xem chi tiết công ty/tài khoản và audit theo quyền quản trị.</li>
+      </ul>
+      <p>Không phải mọi Employer đều được xem mọi Candidate. Việc truy cập trực tiếp URL vẫn phải vượt qua kiểm tra quyền ở backend.</p>
+    </section>
+
+    <section>
+      <h2>8. CV và hồ sơ tại thời điểm ứng tuyển</h2>
+      <p>CV tải lên được lưu để ứng viên quản lý và dùng trong quy trình ứng tuyển. Khi một Application được tạo, hệ thống có thể lưu snapshot hồ sơ hoặc tham chiếu CV tại thời điểm nộp để nhà tuyển dụng có quyền xem đúng nội dung đã nhận, kể cả khi ứng viên cập nhật hồ sơ hiện tại sau đó.</p>
+      <p>Nhà tuyển dụng không được tải, sao chép hoặc chuyển tiếp CV ra ngoài phạm vi tuyển dụng cần thiết. Ứng viên cần tránh đưa thông tin không cần thiết hoặc dữ liệu nhạy cảm không liên quan vào CV.</p>
+    </section>
+
+    <section>
+      <h2>9. Lịch sử Application</h2>
+      <p>Hệ thống lưu trạng thái và lịch sử Application để ứng viên theo dõi tiến trình, nhà tuyển dụng tiếp tục xử lý hồ sơ và nền tảng duy trì tính nhất quán. Việc Job đóng, hết hạn hoặc bị gỡ không nhất thiết xóa ngay Application đã phát sinh.</p>
+      <p>Dữ liệu lịch sử có thể tiếp tục được giữ khi cần hoàn tất quy trình, đối soát số lượng tuyển, xử lý khiếu nại hoặc bảo đảm audit.</p>
+    </section>
+
+    <section>
+      <h2>10. Interview, Scorecard và Offer</h2>
+      <p>Dữ liệu Interview có thể gồm vòng phỏng vấn, thời gian, thời lượng, hình thức, địa điểm hoặc đường dẫn họp, người phỏng vấn, ghi chú, phản hồi đổi lịch, trạng thái và kết quả. Đường dẫn họp chỉ phục vụ người tham gia có quyền và không nên được chia sẻ công khai.</p>
+      <p>Scorecard gồm điểm, nhận xét và đề xuất tuyển dụng của người đánh giá có quyền, được giới hạn cho thành viên tuyển dụng phù hợp. Offer gồm điều kiện đề nghị, thời hạn và phản hồi gắn với Application; ứng viên chỉ xem và phản hồi phần thông tin được cung cấp cho mình theo flow hiện hành.</p>
+    </section>
+
+    <section>
+      <h2>11. Cookie, session và bảo mật phiên</h2>
+      <p>Chuyện Nghề sử dụng session và các cơ chế web cần thiết để duy trì trạng thái đăng nhập, bảo vệ biểu mẫu và kiểm soát truy cập. Trình duyệt có thể lưu cookie phiên; nếu vô hiệu hóa cookie cần thiết, một số chức năng đăng nhập hoặc gửi biểu mẫu có thể không hoạt động.</p>
+      <p>Người dùng nên đăng xuất trên thiết bị dùng chung, không chia sẻ session và thông báo khi nghi ngờ có truy cập bất thường.</p>
+    </section>
+
+    <section>
+      <h2>12. Xác minh email và đặt lại mật khẩu</h2>
+      <p>Email được sử dụng để xác minh tài khoản, gửi thông báo cần thiết và hỗ trợ quy trình đặt lại mật khẩu. Các liên kết xác minh hoặc khôi phục chỉ nên được sử dụng bởi chủ email và có thể hết hiệu lực theo quy tắc bảo mật của hệ thống.</p>
+      <p>Chuyện Nghề không yêu cầu người dùng cung cấp mật khẩu qua CV, tin tuyển dụng, Interview, Scorecard hoặc Offer.</p>
+    </section>
+
+    <section>
+      <h2>13. Bảo mật dữ liệu</h2>
+      <p>Nền tảng áp dụng các biện pháp kiểm soát truy cập, xác thực, phân quyền, kiểm tra ownership, bảo vệ biểu mẫu, ghi nhận audit và quản lý phiên phù hợp với chức năng hiện có. Quyền truy cập được kiểm tra ở backend, không chỉ dựa trên việc ẩn nút hoặc liên kết trong giao diện.</p>
+      <p>Không hệ thống nào có thể loại bỏ tuyệt đối mọi rủi ro. Khi phát hiện sự cố hoặc dấu hiệu lạm dụng, Chuyện Nghề có thể hạn chế truy cập, khóa tài khoản hoặc thực hiện biện pháp vận hành cần thiết.</p>
+    </section>
+
+    <section>
+      <h2>14. Thời gian lưu trữ</h2>
+      <p>Dữ liệu được lưu trong thời gian tài khoản hoạt động và lâu hơn khi cần duy trì lịch sử tuyển dụng, audit, bảo mật, giải quyết tranh chấp hoặc đáp ứng nghĩa vụ áp dụng. Mỗi nhóm dữ liệu có thể có thời gian lưu khác nhau tùy trạng thái Job, Application, Interview, Offer và tài khoản.</p>
+      <p>Khóa tài khoản hoặc ngừng sử dụng không mặc nhiên xóa ngay mọi bản ghi liên quan, đặc biệt khi dữ liệu còn gắn với quy trình của bên khác hoặc cần bảo toàn tính toàn vẹn hệ thống.</p>
+    </section>
+
+    <section>
+      <h2>15. Quyền cập nhật và yêu cầu xử lý</h2>
+      <p>Người dùng có thể cập nhật các thông tin được hỗ trợ tại trang hồ sơ, CV, công ty hoặc chức năng quản lý tương ứng. Một số snapshot và lịch sử giao dịch tuyển dụng được giữ nguyên để phản ánh nội dung tại thời điểm phát sinh.</p>
+      <p>Người dùng có thể yêu cầu hỗ trợ chỉnh sửa dữ liệu không tự cập nhật được, báo cáo truy cập trái phép hoặc đề nghị khóa/xử lý tài khoản theo business rule hiện hành. Yêu cầu có thể cần được xác minh danh tính và cân nhắc quyền lợi của các bên liên quan trước khi thực hiện.</p>
+    </section>
+
+    <section>
+      <h2>16. Thay đổi chính sách</h2>
+      <p>Chính sách có thể được cập nhật khi chức năng, cách xử lý dữ liệu hoặc yêu cầu pháp lý thay đổi. Phiên bản và ngày hiệu lực mới sẽ được công bố tại trang này. Việc cập nhật chính sách không tự động buộc tài khoản cũ chấp thuận lại nếu nền tảng chưa triển khai một flow riêng cho việc đó.</p>
+    </section>
+
+    <section>
+      <h2>17. Liên hệ</h2>
+      <p>Nếu có câu hỏi về dữ liệu cá nhân, phạm vi truy cập hoặc một yêu cầu xử lý tài khoản, người dùng có thể liên hệ quản trị viên Chuyện Nghề qua kênh hỗ trợ được công bố trong giao diện vận hành. Không gửi mật khẩu, liên kết xác minh hoặc thông tin đăng nhập trong nội dung hỗ trợ.</p>
+    </section>
+  </article>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

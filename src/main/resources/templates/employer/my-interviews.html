@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Phỏng vấn của tôi — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: subnavEmployer('my-interviews')}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap">
+    <div class="dash-head">
+      <div><div class="crumbs"><a th:href="@{/employer/dashboard}">Tổng quan</a><span class="sep">/</span><span>Phỏng vấn của tôi</span></div><h1 style="margin-top:10px">Phỏng vấn của tôi</h1><p class="desc">Các vòng phỏng vấn được phân công trực tiếp cho bạn.</p></div>
+    </div>
+
+    <section class="panel" style="margin-bottom:22px">
+      <div class="panel-head"><h3>Sắp tới</h3><span class="chip" th:text="${#lists.size(workspace.upcoming)}">0</span></div>
+      <div class="panel-body panel-body--flush">
+        <ul class="app-mini">
+          <li th:each="i : ${workspace.upcoming}">
+            <div><div class="m-title"><a th:href="@{/employer/applications/{id}/interviews(id=${i.application.id})}" th:text="${i.application.snapshotName != null ? i.application.snapshotName : i.application.candidate.fullName}">Ứng viên</a></div><div class="m-sub"><a th:href="@{/employer/candidates(jobId=${i.application.job.id})}" th:text="${i.application.job.title}">Job</a> · <span th:text="${i.displayTitle}">Vòng</span> · <span th:text="${i.scheduledText}">Thời gian</span></div><div class="m-sub" th:if="${i.location != null}" th:text="${'Tại văn phòng · ' + i.location}">Hình thức</div><div class="m-sub" th:if="${i.location == null and i.meetingUrl == null}">Online · Chưa có link</div></div>
+            <div class="row" style="gap:8px"><a class="btn btn-ghost btn-sm" th:href="@{/employer/applications/{id}/interviews(id=${i.application.id})}">Xem chi tiết</a><a class="btn btn-primary btn-sm" th:if="${i.meetingUrl != null and !i.meetingUrl.isBlank()}" th:href="${i.meetingUrl}" target="_blank" rel="noopener noreferrer">Vào phòng phỏng vấn</a><span class="badge" th:classappend="${i.status.cssClass}" th:text="${i.status.label}">Trạng thái</span></div>
+          </li>
+        </ul>
+        <div class="empty empty--inline" th:if="${#lists.isEmpty(workspace.upcoming)}"><h3>Không có lịch sắp tới</h3></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom:22px">
+      <div class="panel-head"><h3>Đã hoàn thành · Chờ đánh giá</h3><span class="chip chip--yellow" th:text="${#lists.size(workspace.pendingEvaluation)}">0</span></div>
+      <div class="panel-body panel-body--flush">
+        <ul class="app-mini">
+          <li th:each="i : ${workspace.pendingEvaluation}">
+            <div><div class="m-title"><a th:href="@{/employer/applications/{id}/interviews(id=${i.application.id})}" th:text="${i.application.snapshotName != null ? i.application.snapshotName : i.application.candidate.fullName}">Ứng viên</a></div><div class="m-sub"><a th:href="@{/employer/candidates(jobId=${i.application.job.id})}" th:text="${i.application.job.title}">Job</a> · <span th:text="${i.displayTitle}">Vòng</span> · <span th:text="${i.scheduledText}">Thời gian</span></div></div>
+            <div class="row" style="gap:8px"><a class="btn btn-ghost btn-sm" th:if="${i.meetingUrl != null and !i.meetingUrl.isBlank()}" th:href="${i.meetingUrl}" target="_blank" rel="noopener noreferrer">Mở link phỏng vấn</a><a class="btn btn-primary btn-sm" th:href="@{/employer/applications/{id}/evaluation(id=${i.application.id},roundId=${i.id})}">Đánh giá ứng viên</a></div>
+          </li>
+        </ul>
+        <div class="empty empty--inline" th:if="${#lists.isEmpty(workspace.pendingEvaluation)}"><h3>Không có scorecard đang chờ</h3></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom:22px">
+      <div class="panel-head"><h3>Đã đánh giá</h3><span class="chip chip--green" th:text="${#lists.size(workspace.evaluated)}">0</span></div>
+      <div class="panel-body panel-body--flush">
+        <ul class="app-mini">
+          <li th:each="i : ${workspace.evaluated}">
+            <div><div class="m-title"><a th:href="@{/employer/applications/{id}/interviews(id=${i.application.id})}" th:text="${i.application.snapshotName != null ? i.application.snapshotName : i.application.candidate.fullName}">Ứng viên</a></div><div class="m-sub"><a th:href="@{/employer/candidates(jobId=${i.application.job.id})}" th:text="${i.application.job.title}">Job</a> · <span th:text="${i.displayTitle}">Vòng</span> · <span th:text="${i.scheduledText}">Thời gian</span></div></div>
+            <div class="row" style="gap:8px"><a class="btn btn-ghost btn-sm" th:if="${i.meetingUrl != null and !i.meetingUrl.isBlank()}" th:href="${i.meetingUrl}" target="_blank" rel="noopener noreferrer">Mở link phỏng vấn</a><a class="btn btn-ghost btn-sm" th:href="@{/employer/applications/{id}/evaluation(id=${i.application.id},roundId=${i.id})}">Xem đánh giá</a></div>
+          </li>
+        </ul>
+        <div class="empty empty--inline" th:if="${#lists.isEmpty(workspace.evaluated)}"><h3>Chưa có scorecard đã lưu</h3></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Lịch sử khác</h3></div>
+      <div class="panel-body panel-body--flush">
+        <ul class="app-mini">
+          <li th:each="i : ${workspace.history}">
+            <div><div class="m-title"><a th:href="@{/employer/applications/{id}/interviews(id=${i.application.id})}" th:text="${i.application.snapshotName != null ? i.application.snapshotName : i.application.candidate.fullName}">Ứng viên</a></div><div class="m-sub"><a th:href="@{/employer/candidates(jobId=${i.application.job.id})}" th:text="${i.application.job.title}">Job</a> · <span th:text="${i.displayTitle}">Vòng</span> · <span th:text="${i.scheduledText}">Thời gian</span></div></div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <a class="btn btn-ghost btn-sm" th:if="${i.meetingUrl != null and !i.meetingUrl.isBlank()}" th:href="${i.meetingUrl}" target="_blank" rel="noopener noreferrer">Mở link phỏng vấn</a>
+              <form th:if="${(i.status.name() == 'SCHEDULED' or i.status.name() == 'CONFIRMED') and i.scheduledAt != null and !i.scheduledAt.isAfter(now)}" th:action="@{/employer/interviews/{id}/complete(id=${i.id})}" method="post" style="display:flex;gap:6px;flex-wrap:wrap" onsubmit="return confirm('Xác nhận vòng phỏng vấn này đã hoàn thành?');">
+                <input type="hidden" name="version" th:value="${i.version}">
+                <input class="input" name="result" required maxlength="1000" placeholder="Nhập kết quả phỏng vấn" style="min-height:34px">
+                <button class="btn btn-primary btn-sm" type="submit">Xác nhận hoàn thành</button>
+              </form>
+              <form th:if="${i.status.name() == 'SCHEDULED' or i.status.name() == 'CONFIRMED'}" th:action="@{/employer/interviews/{id}/no-show(id=${i.id})}" method="post" style="display:flex;gap:6px;flex-wrap:wrap">
+                <input type="hidden" name="version" th:value="${i.version}">
+                <input class="input" name="reason" required maxlength="1000" placeholder="Lý do ứng viên vắng mặt" style="min-height:34px">
+                <button class="btn btn-ghost btn-sm" type="submit">Ghi nhận vắng mặt</button>
+              </form>
+              <span class="badge" th:classappend="${i.status.cssClass}" th:text="${i.status.label}">Trạng thái</span>
+            </div>
+          </li>
+        </ul>
+        <div class="empty empty--inline" th:if="${#lists.isEmpty(workspace.history)}"><h3>Chưa có lịch sử khác</h3></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

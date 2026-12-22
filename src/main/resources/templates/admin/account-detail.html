@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${account.fullName} + ' — Chi tiết tài khoản')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="crumbs" style="margin-top:18px">
+      <a th:href="@{/admin}">Quản trị</a><span class="sep">/</span>
+      <a th:href="@{/admin(tab='accounts')}">Tài khoản</a><span class="sep">/</span>
+      <span th:text="${account.fullName}">Chi tiết</span>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <div class="eyebrow" th:text="${account.roleLabel}">Vai trò</div>
+        <h1 th:text="${account.fullName}">Tên tài khoản</h1>
+        <p th:text="${account.email}">email@example.com</p>
+      </div>
+      <div class="row">
+        <span class="badge" th:classappend="${account.status.cssClass}"><span class="dot"></span><span th:text="${account.status.label}">Trạng thái</span></span>
+        <form th:if="${!account.admin and account.status.name() == 'LOCKED'}" th:action="@{/admin/accounts/{id}/unlock(id=${account.id})}" method="post">
+          <input type="hidden" name="returnTo" value="detail"><button class="btn btn-ghost" type="submit">Mở khoá</button>
+        </form>
+        <form th:if="${account.employer and account.status.name() == 'PENDING_VERIFICATION' and verification.canVerify}" th:action="@{/admin/accounts/{id}/verify(id=${account.id})}" method="post">
+          <input type="hidden" name="returnTo" value="detail"><button class="btn btn-primary" type="submit">Xác minh</button>
+        </form>
+        <form th:if="${!account.admin and account.status.name() != 'LOCKED'}" th:action="@{/admin/accounts/{id}/lock(id=${account.id})}" method="post" onsubmit="return confirm('Tạm khoá tài khoản này?');">
+          <input type="hidden" name="returnTo" value="detail"><button class="btn btn-danger-ghost" type="submit">Tạm khoá</button>
+        </form>
+      </div>
+    </div>
+    <div style="margin-bottom:18px"><a class="btn btn-ghost btn-sm" th:href="@{/admin(tab='accounts')}">← Quay lại quản lý tài khoản</a></div>
+    <div class="notice notice--warn" style="margin-bottom:18px" th:if="${account.employer and account.status.name() == 'PENDING_VERIFICATION' and !verification.canVerify}">
+      <span><b>Chưa đủ điều kiện xác minh.</b> <span th:text="${verification.reason}">Vui lòng kiểm tra thông tin tài khoản.</span></span>
+    </div>
+
+    <div class="dash-grid">
+      <section class="panel">
+        <div class="panel-head"><h3>Thông tin tài khoản</h3></div>
+        <div class="panel-body stack small">
+          <div><span class="text-muted">Mã tài khoản</span><div class="mono" th:text="${'#' + account.id}">#1</div></div>
+          <div><span class="text-muted">Email đã xác minh</span><div th:text="${account.emailVerified ? 'Có' : 'Chưa'}">—</div></div>
+          <div><span class="text-muted">Ngày tham gia</span><div th:text="${#temporals.format(account.createdAt, 'dd/MM/yyyy HH:mm')}">—</div></div>
+          <div th:if="${account.company != null}"><span class="text-muted">Công ty</span><div><a th:href="@{/admin/companies/{id}(id=${account.company.id})}" th:text="${account.company.name}">Công ty</a></div></div>
+          <div th:if="${account.employer}"><span class="text-muted">Vai trò tại công ty</span><div th:text="${account.companyMemberRoleLabel}">—</div></div>
+          <div th:if="${account.employer}"><span class="text-muted">Trạng thái thành viên</span><div th:text="${account.companyMembershipStatus}">—</div></div>
+        </div>
+      </section>
+
+      <section class="panel" th:if="${account.candidate}">
+        <div class="panel-head"><h3>Hồ sơ ứng viên</h3></div>
+        <div class="panel-body stack small" th:if="${profile != null}">
+          <div><span class="text-muted">Chức danh</span><div th:text="${profile.title != null ? profile.title : '—'}">—</div></div>
+          <div><span class="text-muted">Điện thoại</span><div th:text="${profile.phone != null ? profile.phone : '—'}">—</div></div>
+          <div><span class="text-muted">Kinh nghiệm</span><div th:text="${profile.experienceYears != null ? profile.experienceYears + ' năm' : '—'}">—</div></div>
+          <div><span class="text-muted">Giới thiệu</span><div style="white-space:pre-line" th:text="${profile.summary != null ? profile.summary : '—'}">—</div></div>
+          <div><span class="text-muted">Chi tiết kinh nghiệm</span><div style="white-space:pre-line" th:text="${profile.experience != null ? profile.experience : '—'}">—</div></div>
+          <div><span class="text-muted">Học vấn</span><div th:text="${profile.education != null ? profile.education : '—'}">—</div></div>
+          <div><span class="text-muted">Kỹ năng</span><div th:text="${profile.skills != null ? profile.skills : '—'}">—</div></div>
+          <a class="btn btn-ghost btn-sm" th:if="${profile.cvStoredPath != null}" th:href="@{/admin/accounts/{id}/cv(id=${account.id})}">Tải CV hiện tại</a>
+        </div>
+        <div class="panel-body text-muted" th:if="${profile == null}">Ứng viên chưa tạo hồ sơ.</div>
+      </section>
+      <section class="panel" th:if="${account.employer and account.company != null}">
+        <div class="panel-head"><h3>Thông tin công ty</h3></div>
+        <div class="panel-body stack small">
+          <div><span class="text-muted">Tên công ty</span><div><a th:href="@{/admin/companies/{id}(id=${account.company.id})}" th:text="${account.company.name}">Công ty</a></div></div>
+          <div><span class="text-muted">Xác minh công ty</span><div th:text="${account.company.verified ? 'Đã xác minh' : 'Chưa xác minh'}">—</div></div>
+          <div><span class="text-muted">Ngành nghề</span><div th:text="${account.company.sector != null ? account.company.sector : '—'}">—</div></div>
+          <div><span class="text-muted">Địa điểm</span><div th:text="${account.company.location != null ? account.company.location : '—'}">—</div></div>
+          <div><span class="text-muted">Giới thiệu</span><div style="white-space:pre-line" th:text="${account.company.about != null ? account.company.about : '—'}">—</div></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:24px" th:if="${account.candidate}">
+      <div class="panel-head"><h3>Lịch sử nghiệp vụ tuyển dụng</h3></div>
+      <div class="panel-body" style="display:grid;gap:16px" th:if="${applications.totalElements > 0}">
+        <article class="card card--pad" th:each="history : ${applicationHistories}">
+          <div class="row row--between">
+            <div>
+              <div class="t-title"><a th:if="${history.application.job != null}" th:href="@{/admin/jobs/{id}(id=${history.application.job.id})}" th:text="${history.application.historicalJobTitle}">Vị trí</a><span th:if="${history.application.job == null}" th:text="${history.application.historicalJobTitle}">Vị trí</span></div>
+              <div class="t-sub"><a th:if="${history.application.job != null and history.application.job.company != null}" th:href="@{/admin/companies/{id}(id=${history.application.job.company.id})}" th:text="${history.application.historicalCompanyName}">Công ty</a><span th:unless="${history.application.job != null and history.application.job.company != null}" th:text="${history.application.historicalCompanyName}">Công ty</span> · Application <span class="mono" th:text="${'#' + history.application.id}">#1</span></div>
+            </div>
+            <span class="badge" th:classappend="${history.application.statusCss}" th:text="${history.application.statusLabel}">Trạng thái</span>
+          </div>
+          <div class="stack small" style="margin-top:14px">
+            <div class="row" th:each="item : ${history.items}" style="align-items:flex-start;border-top:1px solid var(--hairline);padding-top:10px">
+              <span class="chip" th:text="${item.category}">Loại</span>
+              <div style="flex:1"><div style="font-weight:600" th:text="${item.title}">Sự kiện</div><div class="text-muted" th:text="${item.description}">Mô tả</div><div class="text-muted" th:if="${item.actorName != null}">Thực hiện bởi <a th:if="${item.actorHref != null}" th:href="${item.actorHref}" th:text="${item.actorName}">Actor</a><span th:unless="${item.actorHref != null}" th:text="${item.actorName}">Actor</span></div></div>
+              <span class="num text-muted" th:text="${#temporals.format(item.timestamp, 'dd/MM/yyyy HH:mm')}">—</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="panel-body text-muted" th:if="${applications.totalElements == 0}">Chưa có đơn ứng tuyển.</div>
+      <nav class="candidate-pagination" th:if="${applications.totalPages > 1}" style="margin:14px 18px 18px"><a class="btn btn-ghost btn-sm" th:if="${applications.hasPrevious()}" th:href="@{/admin/accounts/{id}(id=${account.id},applicationPage=${applications.number-1})}">← Trước</a><span>Trang <b th:text="${applications.number+1}">1</b> / <b th:text="${applications.totalPages}">1</b></span><a class="btn btn-ghost btn-sm" th:if="${applications.hasNext()}" th:href="@{/admin/accounts/{id}(id=${account.id},applicationPage=${applications.number+1})}">Sau →</a></nav>
+    </section>
+
+    <section class="panel" style="margin-top:24px" th:if="${account.employer}">
+      <div class="panel-head"><h3>Tin tuyển dụng đang phụ trách</h3></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Tin</th><th>Công ty</th><th>Ngày đăng</th><th>Trạng thái</th></tr></thead><tbody>
+        <tr th:each="job : ${jobs.content}"><td><a th:href="@{/admin/jobs/{id}(id=${job.id})}" th:text="${job.title}">Tin</a></td><td><a th:href="@{/admin/companies/{id}(id=${job.company.id})}" th:text="${job.company.name}">Công ty</a></td><td th:text="${#temporals.format(job.postedAt, 'dd/MM/yyyy HH:mm')}">—</td><td><span class="badge" th:classappend="${job.status.cssClass}" th:text="${job.status.label}">—</span></td></tr>
+        <tr th:if="${jobs.totalElements == 0}"><td colspan="4" class="text-muted">Không có tin tuyển dụng nào đang do tài khoản này phụ trách.</td></tr>
+      </tbody></table></div>
+      <nav class="candidate-pagination" th:if="${jobs.totalPages > 1}" style="margin:14px 18px 18px"><a th:if="${jobs.hasPrevious()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},accountJobPage=${jobs.number-1})}">← Trước</a><span>Trang <b th:text="${jobs.number+1}">1</b> / <b th:text="${jobs.totalPages}">1</b></span><a th:if="${jobs.hasNext()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},accountJobPage=${jobs.number+1})}">Sau →</a></nav>
+    </section>
+
+    <section class="panel" style="margin-top:24px" th:if="${account.employer and interviews.totalElements > 0}">
+      <div class="panel-head"><h3>Lịch phỏng vấn được phân công</h3></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vòng</th><th>Thời gian</th><th>Trạng thái</th></tr></thead><tbody>
+        <tr th:each="interview : ${interviews.content}"><td><a th:href="@{/admin/accounts/{id}(id=${interview.application.candidate.id})}" th:text="${interview.application.candidate.fullName}">Ứng viên</a></td><td><a th:href="@{/admin/jobs/{id}(id=${interview.application.job.id})}" th:text="${interview.application.job.title}">Tin</a></td><td th:text="${interview.displayTitle}">Vòng</td><td th:text="${interview.scheduledText}">—</td><td><span class="badge" th:classappend="${interview.status.cssClass}" th:text="${interview.status.label}">—</span></td></tr>
+      </tbody></table></div>
+      <nav class="candidate-pagination" th:if="${interviews.totalPages > 1}" style="margin:14px 18px 18px"><a th:if="${interviews.hasPrevious()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},interviewPage=${interviews.number-1})}">← Trước</a><span>Trang <b th:text="${interviews.number+1}">1</b> / <b th:text="${interviews.totalPages}">1</b></span><a th:if="${interviews.hasNext()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},interviewPage=${interviews.number+1})}">Sau →</a></nav>
+    </section>
+
+    <section class="panel" style="margin-top:24px" th:if="${account.employer and evaluations.totalElements > 0}">
+      <div class="panel-head"><h3>Scorecard đã đánh giá</h3></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Vòng</th><th>Điểm</th><th>Đề xuất</th><th>Cập nhật</th></tr></thead><tbody>
+        <tr th:each="evaluation : ${evaluations.content}"><td><a th:href="@{/admin/accounts/{id}(id=${evaluation.application.candidate.id})}" th:text="${evaluation.application.candidate.fullName}">Ứng viên</a></td><td><a th:href="@{/admin/jobs/{id}(id=${evaluation.application.job.id})}" th:text="${evaluation.application.job.title}">Tin</a></td><td th:text="${evaluation.interview != null ? evaluation.interview.displayTitle : 'Dữ liệu cũ'}">—</td><td th:text="${evaluation.overallScoreDecimal}">—</td><td th:text="${evaluation.recommendation != null ? evaluation.recommendation.label : '—'}">—</td><td th:text="${#temporals.format(evaluation.updatedAt, 'dd/MM/yyyy HH:mm')}">—</td></tr>
+      </tbody></table></div>
+      <nav class="candidate-pagination" th:if="${evaluations.totalPages > 1}" style="margin:14px 18px 18px"><a th:if="${evaluations.hasPrevious()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},evaluationPage=${evaluations.number-1})}">← Trước</a><span>Trang <b th:text="${evaluations.number+1}">1</b> / <b th:text="${evaluations.totalPages}">1</b></span><a th:if="${evaluations.hasNext()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},evaluationPage=${evaluations.number+1})}">Sau →</a></nav>
+    </section>
+
+    <section class="panel" style="margin-top:24px">
+      <div class="panel-head"><h3>Hoạt động do hoặc đối với tài khoản</h3></div>
+      <div class="table-scroll"><table class="table"><thead><tr><th>Thời gian</th><th>Actor</th><th>Hành động</th><th>Đối tượng</th><th>Thay đổi</th><th>Lý do</th></tr></thead><tbody>
+        <tr th:each="row : ${auditRows}"><td th:text="${#temporals.format(row.log.createdAt, 'dd/MM/yyyy HH:mm')}">—</td><td><a th:if="${row.actorHref != null}" th:href="${row.actorHref}" th:text="${row.log.actorDisplay}">Actor</a><span th:unless="${row.actorHref != null}" th:text="${row.log.actorDisplay}">Hệ thống</span></td><td><span class="chip" th:text="${row.log.action}">—</span></td><td><a th:if="${row.entityHref != null}" th:href="${row.entityHref}" th:text="${row.log.entityType + ' #' + row.log.entityId}">—</a><span th:unless="${row.entityHref != null}" th:text="${row.log.entityType + ' #' + row.log.entityId}">—</span></td><td><span th:text="${row.log.oldValue != null ? row.log.oldValue : '—'}">—</span> → <span th:text="${row.log.newValue != null ? row.log.newValue : '—'}">—</span></td><td th:text="${row.log.reason != null ? row.log.reason : '—'}">—</td></tr>
+        <tr th:if="${auditLogs.totalElements == 0}"><td colspan="6" class="text-muted">Chưa có hoạt động audit.</td></tr>
+      </tbody></table></div>
+      <nav class="candidate-pagination" th:if="${auditLogs.totalPages > 1}" style="margin:14px 18px 18px"><a th:if="${auditLogs.hasPrevious()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},activityPage=${auditLogs.number-1})}">← Trước</a><span>Trang <b th:text="${auditLogs.number+1}">1</b> / <b th:text="${auditLogs.totalPages}">1</b></span><a th:if="${auditLogs.hasNext()}" class="btn btn-ghost btn-sm" th:href="@{/admin/accounts/{id}(id=${account.id},activityPage=${auditLogs.number+1})}">Sau →</a></nav>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

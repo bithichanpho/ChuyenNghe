@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(${story.title} + ' — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main>
+  <header class="article-head">
+    <div class="kicker" th:text="${story.kicker}">Chuyên mục</div>
+    <h1 class="display--article" th:text="${story.title}">Tiêu đề bài viết</h1>
+    <div class="byline">
+      <span th:text="${story.author}">Ban Biên tập</span> · <span th:text="${story.dateText}">29/09/2026</span> · <span th:text="${story.minutes} + ' phút đọc'">7 phút đọc</span>
+    </div>
+  </header>
+
+  <figure class="article-hero" th:if="${story.image != null}">
+    <img th:src="@{'/assets/img/' + ${story.image}}" th:alt="${story.title}">
+    <figcaption>Ảnh minh hoạ cho bài viết — Chuyện Nghề.</figcaption>
+  </figure>
+
+  <article class="article-body">
+    <p th:each="p, st : ${story.bodyParagraphs}"
+       th:text="${p}"
+       th:classappend="${st.index == 2 and story.bodyParagraphs.size() >= 4} ? 'pullquote'">Đoạn văn…</p>
+    <div class="article-tags">
+      <span class="chip" th:text="${story.kicker}">Chủ đề</span>
+      <span class="chip">Câu chuyện nghề</span>
+    </div>
+  </article>
+
+  <div class="article-foot">
+    <div class="notice notice--info"><span>Bài viết thuộc chuyên mục Cẩm nang — nội dung minh hoạ cho bản demo.</span></div>
+  </div>
+
+  <section class="related-jobs section--bordered section--tight" style="padding-bottom:40px">
+    <div class="section-head">
+      <div><div class="section-label">Đọc xong, xem việc</div><h2 style="font-size:26px">Việc làm nổi bật tuần này</h2></div>
+      <a class="btn-link" th:href="@{/jobs}">Tất cả việc làm</a>
+    </div>
+    <div class="grid grid--3">
+      <th:block th:each="job : ${relatedJobs}">
+        <div th:replace="~{fragments/components :: jobCard(${job})}"></div>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

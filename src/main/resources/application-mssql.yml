@@ -1,0 +1,17 @@
+# Profile SQL Server:  mvnw spring-boot:run -Dspring-boot.run.profiles=mssql
+# 1) Chạy sql/mssql-tao-database.sql trong SSMS (tạo database ChuyenNghe).
+# 2) Đặt biến môi trường DB_USERNAME / DB_PASSWORD (hoặc sửa tạm bên dưới).
+# Lần chạy đầu Hibernate (ddl-auto=update) sẽ tự tạo các bảng nền; các script trong sql/migrations/mssql/ chỉ dùng để nâng cấp DB cũ.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1433;databaseName=ChuyenNghe;encrypt=true;trustServerCertificate=true}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:123}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+chuyennghe:
+  seed:
+    enabled: ${CHUYENNGHE_SEED:true}
+    recruitment-test: ${CHUYENNGHE_SEED_RECRUITMENT_TEST:true}

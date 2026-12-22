@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Đăng nhập — Chuyện Nghề')}"></head>
+<body>
+<header th:replace="~{fragments/navbar :: navbar}"></header>
+<div th:replace="~{fragments/navbar :: navDrawer}"></div>
+<div th:replace="~{fragments/components :: flash}"></div>
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>Đăng nhập</h1>
+    <p class="sub">Chào mừng trở lại Chuyện Nghề.</p>
+
+    <div class="notice notice--warn" th:if="${loginError}" style="margin-bottom:16px">
+      <span th:text="${loginError}">Sai thông tin đăng nhập.</span>
+    </div>
+
+    <div class="notice notice--warn" th:if="${lockedNotice}" style="margin-bottom:16px">
+      <span th:text="${lockedNotice}">Tài khoản đang bị tạm khoá.</span>
+    </div>
+
+    <form th:action="@{/login}" method="post">
+      <div class="field" th:classappend="${loginEmailError != null} ? 'field--error'">
+        <label class="field-label" for="username">Email <span class="req">*</span></label>
+        <input class="input" id="username" name="username" type="email" required autocomplete="email" placeholder="ten@example.com">
+        <div class="field-error" th:if="${loginEmailError != null}" th:text="${loginEmailError}">Email không hợp lệ</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Mật khẩu <span class="req">*</span></label>
+        <input class="input" id="password" name="password" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Ít nhất 8 ký tự">
+        <div class="field-hint">Hỗ trợ dán mật khẩu và trình quản lý mật khẩu.</div>
+        <div style="margin-top:7px"><a class="btn-link small" th:href="@{/forgot-password}">Quên mật khẩu?</a></div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Đăng nhập</button>
+    </form>
+
+    <div class="row row--between" style="margin-top:14px;gap:12px">
+      <a class="btn-link small" th:href="@{/verify-email/pending}">Chưa nhận được email xác minh?</a>
+    </div>
+
+    <div class="notice" style="margin-top:18px">
+      <span><b>Tài khoản demo:</b><br>
+        · Ứng viên: <span class="mono">minhanh@example.com</span> / <span class="mono">12345678</span><br>
+        · Nhà tuyển dụng: <span class="mono">hr@songcai.example.com</span> / <span class="mono">12345678</span><br>
+        · Quản trị viên: <span class="mono">admin@chuyennghe.vn</span> / <span class="mono">Admin@12345</span></span>
+    </div>
+
+    <p class="auth-alt">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký ngay</a></p>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>
